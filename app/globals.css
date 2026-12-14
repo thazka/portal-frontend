@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Design tokens of the three themes. A theme is code; these are its palette and type. */
+@theme inline {
+  /* theme-a: Warta Nusa, red-and-black news portal (Poppins) */
+  --color-wn-red: #d6252d;
+  --color-wn-reddk: #b11a21;
+  --color-wn-ink: #111827;
+  --color-wn-mute: #5b6472;
+  --color-wn-line: #e5e7eb;
+  --color-wn-shade: #f3f4f6;
+  --color-wn-black: #0b0b0f;
+  --font-wn: var(--font-poppins), system-ui, sans-serif;
+
+  /* theme-b: Sorot Media, clean white magazine with a red mark (Inter) */
+  --color-sm-red: #d3202f;
+  --color-sm-ink: #111111;
+  --color-sm-mute: #5b6472;
+  --color-sm-line: #e5e7eb;
+  --color-sm-shade: #f5f5f5;
+  --color-sm-black: #0d0d0d;
+  --font-sm: var(--font-inter), system-ui, sans-serif;
+
+  /* theme-c: Catatan Senja, navy and yellow magazine (Roboto) */
+  --color-cs-navy: #0a1190;
+  --color-cs-navydk: #060d6b;
+  --color-cs-yellow: #ffd60a;
+  --color-cs-ink: #111827;
+  --color-cs-mute: #5b6472;
+  --color-cs-line: #e5e7eb;
+  --color-cs-tint: #eef0fb;
+  --font-cs: var(--font-roboto), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Browser surfaces carry each theme too: selection and focus ring. */
+.theme-a ::selection { background: #d6252d; color: #fff; }
+.theme-b ::selection { background: #d3202f; color: #fff; }
+.theme-c ::selection { background: #ffd60a; color: #111827; }
+
+.theme-a :focus-visible { outline: 2px solid #d6252d; outline-offset: 2px; }
+.theme-b :focus-visible { outline: 2px solid #d3202f; outline-offset: 2px; }
+.theme-c :focus-visible { outline: 2px solid #0a1190; outline-offset: 2px; }
+
+.theme-a, .theme-b, .theme-c { font-variant-numeric: lining-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

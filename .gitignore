@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.vscode/
+.idea/
+
+
+# Design-tool state (kept locally, not part of the project)
+.impeccable/
