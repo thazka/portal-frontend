@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { setUserActiveAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { CreateUserForm, EditUserForm, ResetPasswordForm } from "@/components/admin/UserForms";
+import { buttonClass } from "@/components/ui/styles";
+import { Badge, Notice, PageHeader, Panel } from "@/components/ui/ui";
 import { adminApi } from "@/lib/admin/api";
 import { requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
@@ -33,29 +35,26 @@ export default async function UsersPage({
 
   return (
     <main>
-      <h1 className="text-2xl font-semibold">Pengguna</h1>
-      <p className="mt-1 text-sm text-slate-600">Orang yang bisa masuk ke admin brand ini.</p>
+      <PageHeader title="Pengguna" description="Orang yang bisa masuk ke admin brand ini." />
 
       {sp.notice && NOTICES[sp.notice] && (
-        <p role="status" className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{NOTICES[sp.notice]}</p>
+        <Notice tone={sp.notice === "last-admin" || sp.notice === "denied" ? "danger" : "success"} className="mb-4">{NOTICES[sp.notice]}</Notice>
       )}
 
-      <ul className="mt-5 space-y-3">
+      <ul className="space-y-3">
         {items.map((m) => {
           const self = m.id === user.id;
           return (
-            <li key={m.id} className="rounded-lg border border-slate-200 bg-white p-4">
+            <li key={m.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-medium">{m.email} {self && <span className="text-xs font-normal text-slate-500">(Anda)</span>}</p>
                   <p className="text-xs text-slate-500">{ROLE_LABEL[m.role]} · bergabung {formatDateTime(m.createdAt)}</p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${m.active ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-slate-700"}`}>
-                  {m.active ? "Aktif" : "Nonaktif"}
-                </span>
+                <Badge tone={m.active ? "success" : "neutral"}>{m.active ? "Aktif" : "Nonaktif"}</Badge>
               </div>
               <details className="mt-3">
-                <summary className="cursor-pointer text-sm text-blue-700 hover:underline">Ubah</summary>
+                <summary className="cursor-pointer text-sm font-medium text-indigo-700 hover:underline">Ubah</summary>
                 <div className="mt-3 space-y-4 border-t border-slate-100 pt-3">
                   <EditUserForm user={m} self={self} />
                   {!self && (
@@ -66,7 +65,7 @@ export default async function UsersPage({
                         <input type="hidden" name="active" value={m.active ? "false" : "true"} />
                         <ConfirmButton
                           message={m.active ? `Nonaktifkan ${m.email}? Ia langsung keluar dan tidak bisa masuk lagi.` : `Aktifkan kembali ${m.email}?`}
-                          className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+                          className={buttonClass(m.active ? "danger" : "secondary")}
                         >
                           {m.active ? "Nonaktifkan" : "Aktifkan"}
                         </ConfirmButton>
@@ -80,10 +79,9 @@ export default async function UsersPage({
         })}
       </ul>
 
-      <h2 className="mt-10 text-lg font-semibold">Tambah pengguna</h2>
-      <div className="mt-3 rounded-lg border border-slate-200 bg-white p-4">
+      <Panel title="Tambah pengguna" className="mt-8">
         <CreateUserForm />
-      </div>
+      </Panel>
     </main>
   );
 }

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMediaEndpoint } from "@/components/admin/MediaEndpoint";
 import { Modal } from "@/components/admin/Modal";
+import { buttonClass, fieldClass, hintClass, labelClass, linkClass } from "@/components/ui/styles";
+import { Notice } from "@/components/ui/ui";
 import type { MediaItem, MediaPage } from "@/types/admin.types";
 
 
@@ -94,7 +96,7 @@ export function MediaPicker({
   return (
     <Modal open={open} onClose={onClose} title={title} wide>
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex cursor-pointer items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-900">
+        <label className={`${buttonClass("primary")} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600`}>
           Unggah gambar
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="sr-only"
             onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
@@ -102,14 +104,14 @@ export function MediaPicker({
         <span className="text-xs text-slate-500">JPEG, PNG, GIF, atau WebP · maksimal 8 MB</span>
         {busy && <span role="status" className="text-sm text-slate-600">Memproses…</span>}
       </div>
-      {error && <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+      {error && <Notice tone="danger" className="mt-3">{error}</Notice>}
 
       <ul className="mt-4 grid max-h-72 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4" aria-label="Pustaka gambar">
         {items.map((m) => (
           <li key={m.id}>
             <button type="button" onClick={() => { setChosen(m); setAlt((a) => a || m.originalName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")); }}
               aria-pressed={chosen?.id === m.id} aria-label={m.originalName}
-              className={`block aspect-square w-full overflow-hidden rounded-md border-2 bg-slate-100 ${chosen?.id === m.id ? "border-blue-600" : "border-transparent hover:border-slate-300"}`}>
+              className={`block aspect-square w-full overflow-hidden rounded-lg border-2 bg-slate-100 ${chosen?.id === m.id ? "border-indigo-600" : "border-transparent hover:border-slate-300"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnails */}
               <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
@@ -118,7 +120,7 @@ export function MediaPicker({
       </ul>
       {!busy && items.length === 0 && !error && <p className="mt-4 text-sm text-slate-600">Belum ada gambar. Unggah yang pertama.</p>}
       {items.length < total && (
-        <button type="button" onClick={() => void load(page + 1)} disabled={busy} className="mt-3 text-sm text-blue-700 hover:underline disabled:opacity-50">
+        <button type="button" onClick={() => void load(page + 1)} disabled={busy} className="mt-3 text-sm text-indigo-700 hover:underline disabled:opacity-50">
           Muat lebih banyak ({total - items.length} lagi)
         </button>
       )}
@@ -128,21 +130,21 @@ export function MediaPicker({
           {askAlt && (
             <>
               <div>
-                <label htmlFor="img-alt" className="block text-sm font-medium">Teks alternatif (wajib)</label>
+                <label htmlFor="img-alt" className={labelClass}>Teks alternatif (wajib)</label>
                 <input id="img-alt" value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={200}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" aria-describedby="img-alt-hint" />
-                <p id="img-alt-hint" className="mt-1 text-xs text-slate-500">Jelaskan isi gambar singkat; dibaca pembaca layar dan mesin pencari.</p>
+                  className={fieldClass} aria-describedby="img-alt-hint" />
+                <p id="img-alt-hint" className={hintClass}>Jelaskan isi gambar singkat; dibaca pembaca layar dan mesin pencari.</p>
               </div>
               <div>
-                <label htmlFor="img-caption" className="block text-sm font-medium">Keterangan gambar (opsional)</label>
+                <label htmlFor="img-caption" className={labelClass}>Keterangan gambar (opsional)</label>
                 <input id="img-caption" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" />
+                  className={fieldClass} />
               </div>
             </>
           )}
           <button type="button" disabled={needsAlt}
             onClick={() => onPick({ url: chosen.url, width: chosen.width, height: chosen.height, alt: alt.trim(), caption: caption.trim() })}
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50">
+            className={buttonClass("primary")}>
             {askAlt ? "Sisipkan ke artikel" : "Pakai gambar ini"}
           </button>
         </div>

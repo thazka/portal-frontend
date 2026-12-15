@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { buttonClass } from "@/components/ui/styles";
+import { Notice } from "@/components/ui/ui";
 import { useMediaEndpoint } from "@/components/admin/MediaEndpoint";
 
 /** Upload button of the media page: sends the file, then refreshes the server-rendered grid. */
@@ -37,16 +39,14 @@ export function MediaUploader() {
 
   return (
     <div>
-      <label className="inline-flex cursor-pointer items-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-900">
+      <label className={`${buttonClass("primary")} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600`}>
         {busy ? "Mengunggah…" : "Unggah gambar"}
         <input ref={ref} type="file" multiple disabled={busy} accept="image/jpeg,image/png,image/gif,image/webp" className="sr-only"
           onChange={(e) => e.target.files?.length && void send(e.target.files)} />
       </label>
-      <span className="ml-3 text-xs text-slate-500">JPEG, PNG, GIF, atau WebP · maksimal 8 MB per file</span>
+      <span className="mt-1.5 block text-xs text-slate-500">JPEG, PNG, GIF, atau WebP · maksimal 8 MB per file</span>
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={`mt-3 rounded-md px-3 py-2 text-sm ${message.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
-          {message.text}
-        </p>
+        <Notice tone={message.ok ? "success" : "danger"} className="mt-3">{message.text}</Notice>
       )}
     </div>
   );

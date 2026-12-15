@@ -1,4 +1,5 @@
 import { ArticleForm } from "@/components/admin/ArticleForm";
+import { PageHeader } from "@/components/ui/ui";
 import { getCategories } from "@/lib/api";
 import { requireSession } from "@/lib/admin/session";
 import { canPublish } from "@/types/admin.types";
@@ -12,7 +13,7 @@ export default async function NewArticlePage({ params }: { params: Promise<{ sit
 
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-semibold">Artikel baru</h1>
+      <PageHeader title="Artikel baru" description="Tulis, atur penerbitan, lalu simpan." />
       <ArticleForm categories={categories} canPublish={canPublish(user.role)} defaultAuthor={user.name} />
     </main>
   );

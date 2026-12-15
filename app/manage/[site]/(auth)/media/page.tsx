@@ -1,6 +1,8 @@
 import { deleteMediaAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { MediaUploader } from "@/components/admin/MediaUploader";
+import { buttonClass, linkClass } from "@/components/ui/styles";
+import { EmptyState, Notice, PageHeader, Pager } from "@/components/ui/ui";
 import { adminApi } from "@/lib/admin/api";
 import { ADMIN_PATH, requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
@@ -27,36 +29,33 @@ export default async function MediaPage({
 
   return (
     <main>
-      <h1 className="text-2xl font-semibold">Gambar</h1>
-      <p className="mt-1 text-sm text-slate-600">Pustaka gambar brand ini. Gambar yang dihapus juga hilang dari artikel yang memakainya.</p>
+      <PageHeader
+        title="Gambar"
+        description="Pustaka gambar brand ini. Gambar yang dihapus juga hilang dari artikel yang memakainya."
+        actions={<MediaUploader />}
+      />
 
-      {sp.notice === "deleted" && (
-        <p role="status" className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">Gambar dihapus.</p>
-      )}
-
-      <div className="mt-5">
-        <MediaUploader />
-      </div>
+      {sp.notice === "deleted" && <Notice tone="success" className="mb-4">Gambar dihapus.</Notice>}
 
       {result.items.length === 0 ? (
-        <p className="mt-8 text-slate-600">Belum ada gambar.</p>
+        <EmptyState title="Belum ada gambar">Unggah gambar pertama dengan tombol di kanan atas.</EmptyState>
       ) : (
-        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {result.items.map((m) => (
-            <li key={m.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <li key={m.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="aspect-[4/3] bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnails */}
                 <img src={m.url} alt="" width={m.width} height={m.height} loading="lazy" className="h-full w-full object-cover" />
               </div>
               <div className="space-y-1 p-3 text-xs text-slate-600">
-                <p className="truncate font-medium text-slate-900" title={m.originalName}>{m.originalName}</p>
+                <p className="truncate text-sm font-medium text-slate-900" title={m.originalName}>{m.originalName}</p>
                 <p>{m.width}×{m.height} · {kb(m.sizeBytes)}</p>
                 <p>{formatDateTime(m.createdAt)}</p>
-                <div className="flex items-center justify-between pt-1">
-                  <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Buka</a>
+                <div className="flex items-center justify-between pt-2">
+                  <a href={m.url} target="_blank" rel="noopener noreferrer" className={`${linkClass} text-sm`}>Buka<span className="sr-only"> (tab baru)</span></a>
                   <form action={deleteMediaAction}>
                     <input type="hidden" name="id" value={m.id} />
-                    <ConfirmButton message={`Hapus gambar “${m.originalName}”? Tindakan ini tidak bisa dibatalkan.`} className="text-red-700 hover:underline">
+                    <ConfirmButton message={`Hapus gambar “${m.originalName}”? Tindakan ini tidak bisa dibatalkan.`} className={buttonClass("danger", "sm")}>
                       Hapus
                     </ConfirmButton>
                   </form>
@@ -67,13 +66,7 @@ export default async function MediaPage({
         </ul>
       )}
 
-      {pages > 1 && (
-        <nav aria-label="Halaman" className="mt-6 flex items-center justify-between text-sm">
-          {page > 1 ? <a href={`${ADMIN_PATH}/media?page=${page - 1}`} className="hover:underline">← Sebelumnya</a> : <span />}
-          <span className="text-slate-600">Halaman {page} dari {pages}</span>
-          {page < pages ? <a href={`${ADMIN_PATH}/media?page=${page + 1}`} className="hover:underline">Berikutnya →</a> : <span />}
-        </nav>
-      )}
+      <Pager page={page} pages={pages} hrefFor={(p) => `${ADMIN_PATH}/media?page=${p}`} />
     </main>
   );
 }

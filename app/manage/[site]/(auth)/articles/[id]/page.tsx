@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { ArticleForm } from "@/components/admin/ArticleForm";
+import { PageHeader } from "@/components/ui/ui";
 import { ApiError, adminApi } from "@/lib/admin/api";
 import { requireSession } from "@/lib/admin/session";
 import { getCategories } from "@/lib/api";
@@ -24,7 +25,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ si
 
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-semibold">Ubah artikel</h1>
+      <PageHeader title="Ubah artikel" description={article.title} />
       <ArticleForm article={article} categories={categories} canPublish={canPublish(user.role)} defaultAuthor={user.name} />
     </main>
   );

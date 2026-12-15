@@ -18,8 +18,8 @@ import { Modal } from "@/components/admin/Modal";
 import { toDoc } from "@/lib/doc";
 import type { ArticleBodyData } from "@/types/api.types";
 
-const btn = "inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-sm hover:bg-slate-200 disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-slate-900 aria-pressed:text-white";
-const field = "mt-1 w-full rounded-md border border-slate-300 px-3 py-2";
+const btn = "inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-sm hover:bg-slate-200 disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-indigo-600 aria-pressed:text-white";
+const field = "mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/25";
 
 function Tool({ label, onClick, pressed, disabled, children }: {
   label: string; onClick: () => void; pressed?: boolean; disabled?: boolean; children: ReactNode;
@@ -117,7 +117,7 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
 
   if (!editor || !s) {
     return (
-      <div ref={formRef} className="rte rounded-md border border-slate-300 bg-white" aria-busy="true">
+      <div ref={formRef} className="rte rounded-lg border border-slate-300 bg-white" aria-busy="true">
         <p className="p-4 text-sm text-slate-500">Memuat editor…</p>
       </div>
     );
@@ -138,7 +138,7 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
   };
 
   return (
-    <div ref={formRef} className="rte rounded-md border border-slate-300 bg-white focus-within:border-slate-500">
+    <div ref={formRef} className="rte rounded-lg border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/25">
       <div role="toolbar" aria-label="Format teks" className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 rounded-t-md border-b border-slate-200 bg-slate-50 p-1.5">
         <Tool label="Urungkan" onClick={() => run().undo().run()} disabled={!s.canUndo}>↶</Tool>
         <Tool label="Ulangi" onClick={() => run().redo().run()} disabled={!s.canRedo}>↷</Tool>
@@ -186,8 +186,8 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
       </div>
 
       {s.inTable && (
-        <div role="toolbar" aria-label="Ubah tabel" className="flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-blue-50 p-1.5 text-sm">
-          <span className="px-2 text-xs font-medium text-blue-900">Tabel</span>
+        <div role="toolbar" aria-label="Ubah tabel" className="flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-indigo-50 p-1.5 text-sm">
+          <span className="px-2 text-xs font-medium text-indigo-900">Tabel</span>
           <Tool label="Tambah baris di atas" onClick={() => run().addRowBefore().run()}>＋ Baris ↑</Tool>
           <Tool label="Tambah baris di bawah" onClick={() => run().addRowAfter().run()}>＋ Baris ↓</Tool>
           <Tool label="Hapus baris" onClick={() => run().deleteRow().run()}>− Baris</Tool>
@@ -216,7 +216,7 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={linkNewTab} onChange={(e) => setLinkNewTab(e.target.checked)} /> Buka di tab baru
           </label>
-          <button type="submit" className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Simpan tautan</button>
+          <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">Simpan tautan</button>
         </form>
       </Modal>
 
@@ -226,7 +226,7 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
             <label htmlFor="yt-url" className="block text-sm font-medium">Alamat video</label>
             <input id="yt-url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" className={field} autoFocus />
           </div>
-          <button type="submit" className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Sisipkan video</button>
+          <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">Sisipkan video</button>
         </form>
       </Modal>
 
@@ -235,17 +235,17 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
           <div className="flex gap-4">
             <div>
               <label htmlFor="t-rows" className="block text-sm font-medium">Baris</label>
-              <input id="t-rows" type="number" min={1} max={30} value={tableSize.rows} onChange={(e) => setTableSize((t) => ({ ...t, rows: clamp(+e.target.value, 1, 30) }))} className="mt-1 w-24 rounded-md border border-slate-300 px-3 py-2" />
+              <input id="t-rows" type="number" min={1} max={30} value={tableSize.rows} onChange={(e) => setTableSize((t) => ({ ...t, rows: clamp(+e.target.value, 1, 30) }))} className="mt-1 w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             </div>
             <div>
               <label htmlFor="t-cols" className="block text-sm font-medium">Kolom</label>
-              <input id="t-cols" type="number" min={1} max={8} value={tableSize.cols} onChange={(e) => setTableSize((t) => ({ ...t, cols: clamp(+e.target.value, 1, 8) }))} className="mt-1 w-24 rounded-md border border-slate-300 px-3 py-2" />
+              <input id="t-cols" type="number" min={1} max={8} value={tableSize.cols} onChange={(e) => setTableSize((t) => ({ ...t, cols: clamp(+e.target.value, 1, 8) }))} className="mt-1 w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={tableSize.header} onChange={(e) => setTableSize((t) => ({ ...t, header: e.target.checked }))} /> Baris pertama sebagai judul kolom
           </label>
-          <button type="submit" className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">Sisipkan tabel</button>
+          <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">Sisipkan tabel</button>
         </form>
       </Modal>
 

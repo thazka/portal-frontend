@@ -41,13 +41,13 @@ export function Modal({
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
       aria-labelledby="modal-title"
-      className={`m-auto w-[calc(100%-2rem)] rounded-lg bg-white p-0 shadow-xl backdrop:bg-slate-900/50 ${wide ? "max-w-3xl" : "max-w-md"}`}
+      className={`m-auto w-[calc(100%-2rem)] rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-slate-900/50 ${wide ? "max-w-3xl" : "max-w-md"}`}
     >
       {open && (
         <div className="p-5">
           <div className="flex items-start justify-between gap-4">
             <h2 id="modal-title" className="text-lg font-semibold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Tutup" className="rounded px-2 text-xl leading-none text-slate-500 hover:bg-slate-100">×</button>
+            <button type="button" onClick={onClose} aria-label="Tutup" className="rounded-lg px-2.5 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600">×</button>
           </div>
           <div className="mt-4">{children}</div>
         </div>

@@ -1,4 +1,5 @@
 import { ChangePasswordForm } from "@/components/admin/UserForms";
+import { Avatar, Card, PageHeader, Panel } from "@/components/ui/ui";
 import { requireSession } from "@/lib/admin/session";
 import { ROLE_LABEL } from "@/types/admin.types";
 
@@ -8,16 +9,19 @@ export default async function AccountPage({ params }: { params: Promise<{ site: 
   const { site } = await params;
   const { user } = await requireSession(site);
   return (
-    <main>
-      <h1 className="text-2xl font-semibold">Akun</h1>
-      <dl className="mt-4 grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-        <dt className="text-slate-500">Nama</dt><dd>{user.name || "—"}</dd>
-        <dt className="text-slate-500">E-mail</dt><dd className="break-all">{user.email}</dd>
-        <dt className="text-slate-500">Peran</dt><dd>{ROLE_LABEL[user.role]}</dd>
-      </dl>
-      <h2 className="mt-8 text-lg font-semibold">Ganti kata sandi</h2>
-      <p className="mb-4 mt-1 text-sm text-slate-600">Setelah diganti, perangkat lain yang sedang masuk akan keluar otomatis.</p>
-      <ChangePasswordForm />
+    <main className="max-w-2xl">
+      <PageHeader title="Akun" />
+      <Card className="mb-6 flex items-center gap-4 p-5">
+        <Avatar name={user.name || user.email} className="size-14 text-lg" />
+        <dl className="grid min-w-0 grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-sm">
+          <dt className="text-slate-500">Nama</dt><dd className="truncate">{user.name || "—"}</dd>
+          <dt className="text-slate-500">E-mail</dt><dd className="break-all">{user.email}</dd>
+          <dt className="text-slate-500">Peran</dt><dd>{ROLE_LABEL[user.role]}</dd>
+        </dl>
+      </Card>
+      <Panel title="Ganti kata sandi" description="Setelah diganti, perangkat lain yang sedang masuk akan keluar otomatis.">
+        <ChangePasswordForm />
+      </Panel>
     </main>
   );
 }
