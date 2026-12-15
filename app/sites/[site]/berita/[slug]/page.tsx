@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/base/JsonLd";
 import { getArticle, getArticles, getBrand } from "@/lib/api";
-import { articleJsonLd } from "@/lib/seo";
+import { DESCRIPTION_MAX, articleJsonLd, clip, seoTitle } from "@/lib/seo";
 import { getTheme } from "@/themes";
 
 export const revalidate = 60;
@@ -20,14 +20,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle(site, slug);
   if (!article) return {};
 
+  const brand = await getBrand(site);
+  const description = clip(article.excerpt, DESCRIPTION_MAX);
+
   return {
-    title: article.title,
-    description: article.excerpt,
+    title: { absolute: seoTitle(article.title, brand?.name ?? "") },
+    description,
     alternates: { canonical: `/berita/${article.slug}` },
     openGraph: {
       type: "article",
       title: article.title,
-      description: article.excerpt,
+      description,
       url: `/berita/${article.slug}`,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
@@ -38,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: article.coverImageUrl ? "summary_large_image" : "summary",
       title: article.title,
-      description: article.excerpt,
+      description,
     },
   };
 }

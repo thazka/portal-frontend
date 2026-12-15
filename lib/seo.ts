@@ -48,3 +48,22 @@ export function xmlEscape(value: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 }
+
+/** Cuts text at a word boundary so it fits `max` characters, ending in an ellipsis when it was shortened. */
+export function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:–-]+$/, "")}…`;
+}
+
+/** Search results show about 60 characters of a title and 155 of a description. */
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 155;
+
+/** Page title with the brand appended only when both still fit in the visible length. */
+export function seoTitle(title: string, brandName: string): string {
+  const full = `${title} | ${brandName}`;
+  return full.length <= TITLE_MAX ? full : clip(title, TITLE_MAX);
+}
