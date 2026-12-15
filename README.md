@@ -1,18 +1,14 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="Portal Multi-Brand" width="520">
+<img src="docs/images/banner.jpg" alt="Portal Multi-Brand: satu codebase, banyak situs berita dengan domain dan tampilan sendiri" width="100%">
 
-**Satu aplikasi Next.js yang melayani banyak situs berita, masing-masing dengan domain dan tampilan sendiri.**
+<sub>Ilustrasi konsep. Tampilan yang sebenarnya ada di bagian <a href="#tampilan">Tampilan</a>; beberapa hal di ilustrasi (direktori situs, statistik) belum dibangun.</sub>
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![status: demo](https://img.shields.io/badge/status-demo-orange)
-
-<img src="docs/images/hero.jpg" alt="Tiga brand demo: Warta Nusa, Sorot Media, dan Catatan Senja" width="100%">
-
-<sub>Tiga brand demo dari satu codebase. Brand, nama, dan isi artikel fiktif.</sub>
 
 </div>
 
