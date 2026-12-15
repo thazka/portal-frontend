@@ -15,7 +15,7 @@
 Frontend publik dan admin untuk portal berita multi-brand. Halaman dirender di server dan di-cache (ISR), metadata dan data terstruktur dibuat per brand, dan brand ditentukan dari nama domain yang diminta. Datanya datang dari [portal-backend](https://github.com/thazka/portal-backend).
 
 > [!NOTE]
-> **Status: demo.** Alur baca, SEO, login, dan pengelolaan artikel sudah berjalan dan diuji. Editor teks kaya, unggah gambar, jadwal terbit, dan manajemen pengguna belum ada. Rinciannya di bagian [Belum ada](#belum-ada).
+> **Status: demo.** Alur baca, SEO, login, dan pengelolaan artikel sudah berjalan dan diuji. Editor teks kaya (Tiptap), unggah gambar, jadwal terbit, dan manajemen pengguna sudah ada. Rinciannya di bagian [Belum ada](#belum-ada).
 
 ## Fitur
 
@@ -23,7 +23,7 @@ Frontend publik dan admin untuk portal berita multi-brand. Halaman dirender di s
 - **Tiga theme** (tata letak, tipografi, dan warna berbeda): Warta Nusa, Sorot Media, Catatan Senja. Tanpa slot iklan dan tanpa skrip pihak ketiga.
 - **SEO per brand.** Canonical, `sitemap.xml` dan `robots.txt` tiap domain, JSON-LD `NewsArticle`, Open Graph.
 - **Cepat.** Render di server, ISR sesuai permintaan, font di-host sendiri. Hasil Lighthouse mobile pada build lokal (9 halaman, tanpa CDN): Accessibility 100, Best Practices 100, SEO 100, Performance 98 sampai 100.
-- **Admin di `/admin` tiap brand.** Login per brand, daftar artikel dengan pencarian dan filter status, tulis, ubah, dan hapus. Setelah disimpan, halaman publik yang terkait langsung disegarkan, hanya untuk brand itu.
+- **Admin di `/admin` tiap brand.** Login per brand, editor Tiptap, unggah gambar, jadwal terbit, manajemen pengguna, daftar artikel dengan pencarian dan filter status. Setelah disimpan, halaman publik yang terkait langsung disegarkan, hanya untuk brand itu.
 - **Aman secara bawaan.** Cookie sesi `httpOnly` yang hanya berlaku di `/admin`, pemeriksaan sesi di setiap halaman dan aksi admin, admin `noindex` dan tidak bisa di-embed.
 
 ## Tampilan
@@ -82,10 +82,19 @@ Di server, aplikasi dijalankan dari image Docker (`node server.js`), bukan `pnpm
 
 ## Belum ada
 
-- Editor teks kaya (editor sekarang hanya blok paragraf dan subjudul), unggah gambar, jadwal terbit.
-- Manajemen pengguna dan peran dari antarmuka.
+- Pengelolaan brand dan domain dari antarmuka (sekarang lewat `portalctl` di backend).
+- Pengeditan teks kolaboratif dan riwayat revisi artikel.
 - Jumlah dibaca (untuk daftar "populer" sungguhan), pencarian, dan "muat lebih banyak".
 - Cache bersama untuk lebih dari satu instance (lihat bagian cache di bawah).
+
+## Admin: editor, gambar, jadwal, pengguna
+
+Di `/admin` setiap brand: **Artikel**, **Gambar**, **Pengguna** (hanya Admin brand), **Akun**.
+
+- **Editor Tiptap** (`components/admin/RichEditor.tsx`): subjudul, tebal, miring, garis bawah, coret, kode, sorot, sub/superskrip, tautan, daftar poin/nomor/centang, kutipan, blok kode, garis pemisah, rata teks, tabel, gambar, YouTube. Isi dikirim sebagai JSON dokumen saat form disubmit; backend menyaringnya lagi dengan whitelist.
+- **Tampilan publik** (`components/base/ArticleBody.tsx`) merender dokumen itu menjadi elemen React tanpa `dangerouslySetInnerHTML`. Tipografi dari satu stylesheet `.article-body` yang diwarnai per theme lewat variabel CSS.
+- **Gambar:** unggah (JPEG, PNG, GIF, WebP, maks. 8 MB), pustaka per brand, teks alternatif wajib untuk gambar di artikel. Berkas disajikan dari `/media/...` pada domain brand (route handler membaca `API_URL` saat runtime).
+- **Jadwal terbit:** isi "Waktu terbit" di masa depan dan status Terbit; artikel tampil sendiri pada waktunya (paling lambat ±1 menit sesudahnya karena revalidate 60 dtk).
 
 ## Struktur
 
@@ -143,5 +152,5 @@ Hanya tag berawalan `b:` yang diterima.
 ## Catatan
 
 - `lang` HTML dipatok `id` di root layout karena root layout tidak boleh membaca brand tanpa membuat semua halaman dinamis. Bila nanti ada brand berbahasa lain, pindahkan ke strategi yang tetap bisa di-cache.
-- Gambar sampul memakai `next/image` bila `coverImageUrl` ada; host gambar harus didaftarkan di `images.remotePatterns` (`next.config.ts`) saat media sungguhan dipakai. Seed demo memakai gradien.
+- Gambar sampul memakai `next/image` bila `coverImageUrl` ada. Gambar yang diunggah (`/media/...`) dioptimasi oleh `next/image`; URL luar tidak dioptimasi (`unoptimized`) karena host-nya tidak bisa didaftarkan lebih dulu, jadi unggah gambar ke pustaka bila ukuran dan kecepatan penting. Seed demo memakai gradien.
 - Sitemap demo memuat 100 artikel terbaru; pecah menjadi sitemap index sebelum satu brand melewati ~50 ribu URL.
