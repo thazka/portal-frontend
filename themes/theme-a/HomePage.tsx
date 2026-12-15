@@ -60,7 +60,7 @@ export function HomePage({ brand, articles, picks }: HomeProps) {
               a={hero}
               art="a"
               priority
-              ratio="aspect-4/5 sm:aspect-16/10"
+              ratio="aspect-4/5 sm:aspect-16/10 lg:aspect-auto lg:h-128"
               titleClass="text-2xl font-semibold leading-tight sm:text-4xl"
               sizes="(min-width: 1024px) 66vw, 100vw"
             />

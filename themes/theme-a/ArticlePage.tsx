@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import { CategoryBadge, DateMeta, StackCard } from "@/components/base/cards";
-import { Cover } from "@/components/base/Cover";
+import { ArticleCover } from "@/components/base/ArticleCover";
 import { ShareLinks } from "@/components/base/ShareLinks";
 import { readingMinutes } from "@/lib/format";
 import { siteOrigin } from "@/lib/seo";
@@ -36,9 +36,7 @@ export function ArticlePage({ brand, article, related }: ArticleProps) {
           <ShareLinks url={url} title={article.title} className="flex gap-2" linkClassName="block rounded-md border border-wn-line px-3 py-1.5 text-xs font-semibold hover:border-wn-red hover:bg-wn-red hover:text-white" />
         </div>
 
-        <div className="relative mt-6 aspect-video overflow-hidden rounded-md">
-          <Cover src={article.coverImageUrl} seed={article.slug} art="a" alt={article.title} sizes="(min-width: 768px) 768px, 100vw" priority />
-        </div>
+        <ArticleCover src={article.coverImageUrl} seed={article.slug} art="a" alt={article.title} sizes="(min-width: 768px) 768px, 100vw" radius="rounded-md" />
 
         <ArticleBody body={article.body} className="mt-8" />
       </article>
