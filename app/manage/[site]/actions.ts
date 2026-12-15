@@ -78,6 +78,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
 
   const values: Record<string, string> = {};
   for (const f of ARTICLE_FIELDS) values[f] = str(form.get(f));
+  values.featured = str(form.get("featured")) === "on" ? "on" : ""; // an unticked checkbox sends nothing
 
   const id = str(form.get("id"));
   const body = parseBody(str(form.get("body")) || '{"type":"doc","content":[]}');
@@ -90,6 +91,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     categorySlug: values.categorySlug,
     coverImageUrl: values.coverImageUrl,
     authorName: values.authorName,
+    featured: values.featured === "on",
     status: values.status,
     publishedAt: values.publishedAt || null,
     body,

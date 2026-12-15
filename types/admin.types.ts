@@ -24,6 +24,7 @@ export interface AdminArticle {
   categoryName: string;
   authorId?: string;
   authorName: string;
+  featured: boolean;
   status: ArticleStatus;
   publishedAt?: string;
   createdAt: string;

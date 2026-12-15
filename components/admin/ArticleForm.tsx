@@ -159,6 +159,19 @@ export function ArticleForm({
         </div>
       </div>
 
+      <div className="rounded-md border border-slate-200 bg-white p-3">
+        <label className="flex items-start gap-2 text-sm font-medium">
+          <input type="checkbox" name="featured" value="on" className="mt-1"
+            defaultChecked={v ? v.featured === "on" : (article?.featured ?? false)} />
+          <span>
+            Jadikan berita pilihan
+            <span className="mt-0.5 block text-xs font-normal text-slate-500">
+              Tampil di bagian “Pilihan” pada beranda. Tanpa tanda ini, bagian itu diisi berita terbaru yang belum tampil di tempat lain.
+            </span>
+          </span>
+        </label>
+      </div>
+
       <MediaPicker open={pickCover} onClose={() => setPickCover(false)} title="Gambar sampul"
         onPick={(img) => { setCover(img.url); setPickCover(false); }} />
 
