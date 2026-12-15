@@ -87,7 +87,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
         </div>
         <div className="border-t border-white/10">
           <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-300">
-            © {brand.name}. Konten pada situs ini adalah contoh fiktif untuk keperluan demo.
+            © {new Date().getFullYear()} {brand.name}.
           </p>
         </div>
       </footer>

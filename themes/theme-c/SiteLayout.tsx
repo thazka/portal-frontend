@@ -86,7 +86,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
           </nav>
         </div>
         <p className="bg-cs-yellow px-4 py-3 text-center text-sm font-medium text-black">
-          © {brand.name}. Konten pada situs ini adalah contoh fiktif untuk keperluan demo.
+          © {new Date().getFullYear()} {brand.name}.
         </p>
       </footer>
     </div>

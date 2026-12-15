@@ -29,7 +29,6 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
       <div className="bg-sm-black text-xs text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5">
           <span>{formatDate(new Date().toISOString())}</span>
-          <span>Situs demo</span>
         </div>
       </div>
 
@@ -89,7 +88,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
         </div>
         <div className="border-t border-white/10">
           <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-neutral-300">
-            © {brand.name}. Konten pada situs ini adalah contoh fiktif untuk keperluan demo.
+            © {new Date().getFullYear()} {brand.name}.
           </p>
         </div>
       </footer>
