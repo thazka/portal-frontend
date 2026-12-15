@@ -79,6 +79,7 @@ Di server, aplikasi dijalankan dari image Docker (`node server.js`), bukan `pnpm
 | `PUBLIC_SCHEME` | `http` atau `https`, dipakai untuk canonical, sitemap, JSON-LD, dan cookie `Secure` |
 | `PUBLIC_PORT` | isi hanya bila situs tidak di port standar (mis. `3000` saat pengembangan) |
 | `REVALIDATE_SECRET` | rahasia untuk `POST /api/revalidate` (header `x-revalidate-secret`) |
+| `CONSOLE_HOST` | host konsol platform, mis. `console.localhost` saat pengembangan. Kosong = tidak ada konsol |
 
 ## Belum ada
 
@@ -86,6 +87,14 @@ Di server, aplikasi dijalankan dari image Docker (`node server.js`), bukan `pnpm
 - Pengeditan teks kolaboratif dan riwayat revisi artikel.
 - Jumlah dibaca (untuk daftar "populer" sungguhan), pencarian, dan "muat lebih banyak".
 - Cache bersama untuk lebih dari satu instance (lihat bagian cache di bawah).
+
+## Konsol platform
+
+Situs terpisah di `CONSOLE_HOST` (mis. `http://console.localhost:3000`), di luar semua brand, `noindex`, dan hanya untuk akun `SUPER_ADMIN` (dibuat dengan `portalctl platform-admin create`).
+
+- **Brand:** daftar brand aktif dengan tautan ke admin masing-masing.
+- **Tulis untuk banyak brand** (`components/console/DistributeWorkspace.tsx`): judul dan isi (editor yang sama, dengan gambar) dimasukkan sekali, brand dipilih, AI membuat versi berbeda per brand. Tiap versi bisa disunting judul, ringkasan, kategori, dan nama penulisnya, ditulis ulang sendiri-sendiri, lalu disimpan sebagai draf atau diterbitkan. Gambar disalin ke pustaka tiap brand.
+- Rute `/console/*` hanya bisa dicapai lewat host konsol (proxy menulis ulang; akses langsung 404). Cookie sesi terpisah dari admin brand (`SameSite=Strict`).
 
 ## Admin: editor, gambar, jadwal, pengguna
 
