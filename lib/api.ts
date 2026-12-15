@@ -40,10 +40,11 @@ export async function getCategories(site: string): Promise<Category[]> {
 
 export async function getArticles(
   site: string,
-  opts: { category?: string; page?: number; limit?: number } = {},
+  opts: { category?: string; featured?: boolean; page?: number; limit?: number } = {},
 ): Promise<ArticlePage> {
   const query = new URLSearchParams();
   if (opts.category) query.set("category", opts.category);
+  if (opts.featured) query.set("featured", "true");
   if (opts.page) query.set("page", String(opts.page));
   if (opts.limit) query.set("limit", String(opts.limit));
   const qs = query.toString();

@@ -3,6 +3,7 @@ import { CategoryBadge, DateMeta, MediaRow, OverlayCard, StackCard } from "@/com
 import { Cover } from "@/components/base/Cover";
 import { Ticker } from "@/components/base/Ticker";
 import { groupByCategory } from "@/lib/group";
+import { takeUnused } from "@/lib/home";
 import type { HomeProps } from "../types";
 
 function Heading({ id, children }: { id: string; children: string }) {
@@ -15,21 +16,24 @@ function Heading({ id, children }: { id: string; children: string }) {
   );
 }
 
-export function HomePage({ brand, articles }: HomeProps) {
+export function HomePage({ brand, articles, picks }: HomeProps) {
   const [hero, ...rest] = articles;
   if (!hero) return <p className="py-10 text-center text-wn-mute">Belum ada berita.</p>;
 
+  // A story shows once per page. Editor's picks are taken first, the newest lists next, and whatever is left fills
+  // up "Berita Pilihan".
   const strip = rest.slice(0, 4);
   const used = new Set([hero.id, ...strip.map((a) => a.id)]);
+  const popularPicks = takeUnused(picks, used, 5);
   const groups = groupByCategory(articles.filter((a) => !used.has(a.id)))
     .filter((g) => g.items.length >= 3)
     .slice(0, 2)
     .map((g) => ({ ...g, items: g.items.slice(0, 3) }));
   groups.forEach((g) => g.items.forEach((a) => used.add(a.id)));
-  const latest = articles.filter((a) => !used.has(a.id)).slice(0, 6);
-
-  const popular = articles.slice(0, 5);
-  const newest = articles.slice(0, 5);
+  const latest = takeUnused(articles, used, 6);
+  const popular = [...popularPicks, ...takeUnused(articles, used, 5 - popularPicks.length)];
+  const newest = takeUnused(articles, used, 5);
+  const hasAside = popular.length > 0 || newest.length > 0; // a small site has nothing new left for the sidebar
 
   return (
     <div>
@@ -46,7 +50,7 @@ export function HomePage({ brand, articles }: HomeProps) {
         numberClassName="font-semibold text-red-400"
       />
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className={`mt-6 grid gap-10 ${hasAside ? "lg:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
         <div className="min-w-0 space-y-12">
           <section aria-labelledby="hero">
             <h2 id="hero" className="sr-only">
@@ -115,7 +119,9 @@ export function HomePage({ brand, articles }: HomeProps) {
           )}
         </div>
 
+        {hasAside && (
         <aside className="min-w-0 space-y-10">
+          {popular.length > 0 && (
           <section aria-labelledby="popular">
             <Heading id="popular">Berita Pilihan</Heading>
             <ol>
@@ -134,7 +140,9 @@ export function HomePage({ brand, articles }: HomeProps) {
               ))}
             </ol>
           </section>
+          )}
 
+          {newest.length > 0 && (
           <section aria-labelledby="newest">
             <Heading id="newest">Berita Terbaru</Heading>
             <ul className="mt-4 space-y-4">
@@ -145,7 +153,9 @@ export function HomePage({ brand, articles }: HomeProps) {
               ))}
             </ul>
           </section>
+          )}
         </aside>
+        )}
       </div>
     </div>
   );

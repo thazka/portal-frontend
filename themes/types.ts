@@ -15,7 +15,10 @@ export interface LayoutProps {
 export interface HomeProps {
   brand: Brand;
   categories: Category[];
+  /** The newest published articles. */
   articles: ArticleSummary[];
+  /** Articles an editor marked as picks, newest first (may be empty). */
+  picks: ArticleSummary[];
 }
 
 export interface CategoryProps {

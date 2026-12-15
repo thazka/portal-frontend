@@ -3,6 +3,7 @@ import { CategoryBadge, DateMeta, MediaRow, OverlayCard } from "@/components/bas
 import { Cover } from "@/components/base/Cover";
 import { Ticker } from "@/components/base/Ticker";
 import { groupByCategory } from "@/lib/group";
+import { takeUnused } from "@/lib/home";
 import type { HomeProps } from "../types";
 
 function Heading({ id, children, accent }: { id: string; children: string; accent?: boolean }) {
@@ -15,18 +16,23 @@ function Heading({ id, children, accent }: { id: string; children: string; accen
   );
 }
 
-export function HomePage({ brand, articles }: HomeProps) {
+export function HomePage({ brand, articles, picks }: HomeProps) {
   const [hero, ...rest] = articles;
   if (!hero) return <p className="py-10 text-center text-sm-mute">Belum ada berita.</p>;
 
+  // A story shows once per page. Editor's picks go to the two picks sections first, then "Artikel Terbaru" takes the
+  // newest unseen stories, and whatever is left fills up the picks sections.
   const side = rest.slice(0, 5);
-  const [featured, ...more] = rest.slice(5);
-  const editorRows = more.slice(0, 8);
-  const topGroup = groupByCategory(articles)
+  const used = new Set([hero.id, ...side.map((a) => a.id)]);
+  const sorotPicks = takeUnused(picks, used, 4);
+  const editorPicks = takeUnused(picks, used, 9);
+  const latest = takeUnused(articles, used, 6);
+  const popular = [...sorotPicks, ...takeUnused(articles, used, 4 - sorotPicks.length)];
+  const [featured, ...editorRows] = [...editorPicks, ...takeUnused(articles, used, 9 - editorPicks.length)];
+  const topGroup = groupByCategory(articles.filter((a) => !used.has(a.id)))
     .filter((g) => g.items.length >= 3)
     .sort((x, y) => y.items.length - x.items.length)[0];
-  const latest = articles.slice(0, 6);
-  const popular = articles.slice(0, 4);
+  topGroup?.items.slice(0, 3).forEach((a) => used.add(a.id));
 
   return (
     <div>
@@ -96,7 +102,9 @@ export function HomePage({ brand, articles }: HomeProps) {
         </section>
       )}
 
+      {(latest.length > 0 || popular.length > 0) && (
       <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        {latest.length > 0 && (
         <section aria-labelledby="latest" className="min-w-0">
           <Heading id="latest">Artikel Terbaru</Heading>
           <ul className="divide-y divide-sm-line">
@@ -119,8 +127,10 @@ export function HomePage({ brand, articles }: HomeProps) {
             ))}
           </ul>
         </section>
+        )}
 
-        <aside aria-labelledby="popular" className="min-w-0">
+        {popular.length > 0 && (
+        <aside aria-labelledby="popular" className={`min-w-0 ${latest.length === 0 ? "lg:col-start-2" : ""}`}>
           <Heading id="popular" accent>
             Pilihan Sorot
           </Heading>
@@ -135,7 +145,9 @@ export function HomePage({ brand, articles }: HomeProps) {
             ))}
           </ul>
         </aside>
+        )}
       </div>
+      )}
     </div>
   );
 }

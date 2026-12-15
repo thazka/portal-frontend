@@ -3,6 +3,7 @@ import { CategoryBadge, DateMeta, OverlayCard, StackCard } from "@/components/ba
 import { CategoryTabs } from "@/components/base/CategoryTabs";
 import { Cover } from "@/components/base/Cover";
 import { groupByCategory } from "@/lib/group";
+import { takeUnused } from "@/lib/home";
 import type { HomeProps } from "../types";
 
 function Heading({ id, children }: { id: string; children: string }) {
@@ -15,14 +16,19 @@ function Heading({ id, children }: { id: string; children: string }) {
   );
 }
 
-export function HomePage({ brand, articles }: HomeProps) {
+export function HomePage({ brand, articles, picks }: HomeProps) {
   if (articles.length === 0) return <p className="text-cs-mute">Belum ada tulisan.</p>;
 
-  const hero = articles.slice(0, 6);
-  const trendTop = articles.slice(6, 9);
-  const trendRow = articles.slice(9, 13);
+  // A story shows once per page. "Berita Pilihan" takes editor's picks first and is filled up with the newest unseen
+  // stories; "Berita Terbaru" gets what is left.
+  const used = new Set<string>();
+  const hero = takeUnused(articles, used, 6);
+  const trendPicks = takeUnused(picks, used, 7);
+  const trending = [...trendPicks, ...takeUnused(articles, used, 7 - trendPicks.length)];
+  const latest = takeUnused(articles, used, 8);
+  const trendTop = trending.slice(0, 3);
+  const trendRow = trending.slice(3);
   const groups = groupByCategory(articles).filter((g) => g.items.length >= 2);
-  const latest = articles.slice(0, 8);
 
   return (
     <div>
@@ -75,6 +81,7 @@ export function HomePage({ brand, articles }: HomeProps) {
         </section>
       )}
 
+      {latest.length > 0 && (
       <section aria-labelledby="latest" className="mt-14">
         <Heading id="latest">Berita Terbaru</Heading>
         <ul className="grid gap-x-10 lg:grid-cols-2">
@@ -96,6 +103,7 @@ export function HomePage({ brand, articles }: HomeProps) {
           ))}
         </ul>
       </section>
+      )}
     </div>
   );
 }

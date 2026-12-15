@@ -54,6 +54,8 @@ export interface ArticleSummary {
   coverImageUrl?: string;
   category: CategoryRef;
   authorName: string;
+  /** Marked by an editor as a pick for the home page. */
+  featured: boolean;
   publishedAt: string;
   updatedAt: string;
 }
