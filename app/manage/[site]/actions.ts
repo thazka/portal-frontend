@@ -5,13 +5,15 @@ import { redirect } from "next/navigation";
 import { ApiError, adminApi } from "@/lib/admin/api";
 import { refreshPublic } from "@/lib/admin/revalidate";
 import { ADMIN_PATH, SESSION_COOKIE, currentSite, requireSession, sessionCookieOptions } from "@/lib/admin/session";
-import type { Block } from "@/types/api.types";
 
 export interface FormState {
   error?: string;
   /** Kept so a failed login does not clear the e-mail field (React resets forms after an action). */
   email?: string;
   fields?: Record<string, string>;
+  /** What the user typed, so a failed save does not wipe the form (React resets forms after an action). */
+  values?: Record<string, string>;
+  ok?: string;
 }
 
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "");
@@ -56,35 +58,40 @@ export async function logoutAction(): Promise<void> {
   redirect(`${ADMIN_PATH}/login`);
 }
 
-function parseBody(raw: string): Block[] | null {
+/** The editor sends a document object; anything else is refused before it reaches the API. */
+function parseBody(raw: string): Record<string, unknown> | null {
   try {
     const data: unknown = JSON.parse(raw);
-    if (!Array.isArray(data)) return null;
-    return data.map((b) => ({
-      type: b?.type === "heading" ? "heading" : "paragraph",
-      text: typeof b?.text === "string" ? b.text : "",
-    }));
+    return data && typeof data === "object" && !Array.isArray(data) && (data as { type?: unknown }).type === "doc"
+      ? (data as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
 }
 
+const ARTICLE_FIELDS = ["title", "slug", "excerpt", "categorySlug", "coverImageUrl", "authorName", "status", "publishedAt"] as const;
+
 export async function saveArticleAction(_prev: FormState, form: FormData): Promise<FormState> {
   const site = await currentSite();
   const { token } = await requireSession(site);
 
+  const values: Record<string, string> = {};
+  for (const f of ARTICLE_FIELDS) values[f] = str(form.get(f));
+
   const id = str(form.get("id"));
-  const body = parseBody(str(form.get("body")) || "[]");
-  if (!body) return { error: "Isi artikel tidak valid. Muat ulang halaman lalu coba lagi." };
+  const body = parseBody(str(form.get("body")) || '{"type":"doc","content":[]}');
+  if (!body) return { values, error: "Isi artikel tidak valid. Muat ulang halaman lalu coba lagi." };
 
   const payload = {
-    title: str(form.get("title")),
-    slug: str(form.get("slug")),
-    excerpt: str(form.get("excerpt")),
-    categorySlug: str(form.get("categorySlug")),
-    coverImageUrl: str(form.get("coverImageUrl")),
-    authorName: str(form.get("authorName")),
-    status: str(form.get("status")),
+    title: values.title,
+    slug: values.slug,
+    excerpt: values.excerpt,
+    categorySlug: values.categorySlug,
+    coverImageUrl: values.coverImageUrl,
+    authorName: values.authorName,
+    status: values.status,
+    publishedAt: values.publishedAt || null,
     body,
   };
 
@@ -101,11 +108,11 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     if (e instanceof ApiError) {
       if (e.status === 401) redirect(`${ADMIN_PATH}/login`);
       if (e.status === 404) redirect(ADMIN_PATH);
-      if (e.status === 403) return { error: "Anda tidak punya izin mengubah artikel ini." };
-      if (e.status === 422 || e.status === 409) return { fields: e.fields, error: "Periksa kembali isian yang ditandai." };
+      if (e.status === 403) return { values, error: "Anda tidak punya izin mengubah artikel ini." };
+      if (e.status === 422 || e.status === 409) return { values, fields: e.fields, error: "Periksa kembali isian yang ditandai." };
     }
     console.error("save article failed", e);
-    return { error: "Gagal menyimpan. Coba lagi sebentar." };
+    return { values, error: "Gagal menyimpan. Coba lagi sebentar." };
   }
 
   refreshPublic(site, [saved.slug, previous?.slug], [saved.categorySlug, previous?.categorySlug]);
@@ -127,4 +134,107 @@ export async function deleteArticleAction(form: FormData): Promise<void> {
     throw e;
   }
   redirect(`${ADMIN_PATH}?notice=deleted`);
+}
+
+// ---------------------------------------------------------------- media
+
+export async function deleteMediaAction(form: FormData): Promise<void> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  const id = str(form.get("id"));
+  if (!id) redirect(`${ADMIN_PATH}/media`);
+  try {
+    await adminApi.deleteMedia(site, token, id);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect(`${ADMIN_PATH}/login`);
+    if (!(e instanceof ApiError && e.status === 404)) throw e;
+  }
+  redirect(`${ADMIN_PATH}/media?notice=deleted`);
+}
+
+// ---------------------------------------------------------------- users
+
+const ROLES = ["BRAND_ADMIN", "EDITOR", "AUTHOR"];
+
+function mapUserError(e: unknown, values: Record<string, string>): FormState {
+  if (e instanceof ApiError) {
+    if (e.status === 401) redirect(`${ADMIN_PATH}/login`);
+    if (e.status === 403) return { values, error: "Anda tidak punya izin untuk tindakan ini." };
+    if (e.status === 409) return { values, error: "Brand harus punya sedikitnya satu admin aktif." };
+    if (e.status === 422) return { values, fields: e.fields, error: "Periksa kembali isian yang ditandai." };
+    if (e.status === 429) return { values, error: "Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi." };
+  }
+  console.error("user action failed", e);
+  return { values, error: "Layanan sedang bermasalah. Coba lagi sebentar." };
+}
+
+export async function createUserAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  const values = { email: str(form.get("email")), name: str(form.get("name")), role: str(form.get("role")) };
+  if (!ROLES.includes(values.role)) return { values, fields: { role: "Pilih peran." }, error: "Periksa kembali isian yang ditandai." };
+  try {
+    await adminApi.createUser(site, token, { ...values, password: str(form.get("password")) });
+  } catch (e) {
+    return mapUserError(e, values);
+  }
+  redirect(`${ADMIN_PATH}/users?notice=created`);
+}
+
+export async function updateUserAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  const id = str(form.get("id"));
+  const values = { name: str(form.get("name")), role: str(form.get("role")) };
+  const patch: Record<string, unknown> = { name: values.name };
+  if (values.role) {
+    if (!ROLES.includes(values.role)) return { values, fields: { role: "Peran tidak dikenal." }, error: "Periksa kembali isian yang ditandai." };
+    patch.role = values.role;
+  }
+  try {
+    await adminApi.updateUser(site, token, id, patch);
+  } catch (e) {
+    return mapUserError(e, values);
+  }
+  redirect(`${ADMIN_PATH}/users?notice=updated`);
+}
+
+export async function setUserActiveAction(form: FormData): Promise<void> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  try {
+    await adminApi.updateUser(site, token, str(form.get("id")), { active: str(form.get("active")) === "true" });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect(`${ADMIN_PATH}/login`);
+    if (e instanceof ApiError && e.status === 409) redirect(`${ADMIN_PATH}/users?notice=last-admin`);
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) redirect(`${ADMIN_PATH}/users?notice=denied`);
+    throw e;
+  }
+  redirect(`${ADMIN_PATH}/users?notice=updated`);
+}
+
+export async function resetUserPasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  try {
+    await adminApi.updateUser(site, token, str(form.get("id")), { password: str(form.get("password")) });
+  } catch (e) {
+    return mapUserError(e, {});
+  }
+  redirect(`${ADMIN_PATH}/users?notice=password`);
+}
+
+export async function changePasswordAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  const next = str(form.get("newPassword"));
+  if (next !== str(form.get("confirmPassword"))) {
+    return { fields: { confirmPassword: "Konfirmasi tidak sama dengan kata sandi baru." }, error: "Periksa kembali isian yang ditandai." };
+  }
+  try {
+    await adminApi.changePassword(site, token, { currentPassword: str(form.get("currentPassword")), newPassword: next });
+  } catch (e) {
+    return mapUserError(e, {});
+  }
+  return { ok: "Kata sandi diganti. Sesi di perangkat lain telah keluar." };
 }

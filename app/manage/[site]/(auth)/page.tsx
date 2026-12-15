@@ -4,7 +4,7 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { adminApi } from "@/lib/admin/api";
 import { ADMIN_PATH, requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
-import { STATUS_LABEL, type ArticleStatus } from "@/types/admin.types";
+import { STATUS_LABEL, type ArticleStatus, type StatusFilter } from "@/types/admin.types";
 
 export const metadata = { title: "Artikel" };
 
@@ -21,6 +21,8 @@ const STATUS_STYLE: Record<ArticleStatus, string> = {
 };
 
 const LIMIT = 20;
+const FILTERS: StatusFilter[] = ["DRAFT", "REVIEW", "PUBLISHED", "SCHEDULED"];
+const FILTER_LABEL: Record<StatusFilter, string> = { ...STATUS_LABEL, SCHEDULED: "Terjadwal" };
 
 export default async function ArticlesPage({
   params,
@@ -33,7 +35,7 @@ export default async function ArticlesPage({
   const sp = await searchParams;
   const { token } = await requireSession(site);
 
-  const status = (["DRAFT", "REVIEW", "PUBLISHED"] as const).find((s) => s === sp.status);
+  const status = FILTERS.find((s) => s === sp.status);
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
   const q = (sp.q ?? "").slice(0, 100);
 
@@ -72,8 +74,8 @@ export default async function ArticlesPage({
         <label className="sr-only" htmlFor="status">Status</label>
         <select id="status" name="status" defaultValue={status ?? ""} className="rounded-md border border-slate-300 bg-white px-2 py-1.5">
           <option value="">Semua status</option>
-          {(Object.keys(STATUS_LABEL) as ArticleStatus[]).map((s) => (
-            <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+          {FILTERS.map((s) => (
+            <option key={s} value={s}>{FILTER_LABEL[s]}</option>
           ))}
         </select>
         <button type="submit" className="rounded-md border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-100">Terapkan</button>
@@ -100,11 +102,18 @@ export default async function ArticlesPage({
                     <div className="text-xs text-slate-500">{a.categoryName} · {a.authorName}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+                    {a.status === "PUBLISHED" && a.publishedAt && new Date(a.publishedAt).getTime() > Date.now() ? (
+                      <>
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-900">Terjadwal</span>
+                        <div className="mt-1 text-xs text-slate-500">{formatDateTime(a.publishedAt)}</div>
+                      </>
+                    ) : (
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[a.status]}`}>{STATUS_LABEL[a.status]}</span>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(a.updatedAt)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
-                    {a.status === "PUBLISHED" && (
+                    {a.status === "PUBLISHED" && !(a.publishedAt && new Date(a.publishedAt).getTime() > Date.now()) && (
                       <a href={`/berita/${a.slug}`} className="mr-3 text-slate-600 hover:underline">Lihat</a>
                     )}
                     <form action={deleteArticleAction} className="inline">

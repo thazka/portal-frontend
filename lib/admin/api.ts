@@ -1,4 +1,4 @@
-import type { AdminArticle, AdminArticlePage, AdminUser } from "@/types/admin.types";
+import type { AdminArticle, AdminArticlePage, AdminUser, MediaItem, MediaPage, Member } from "@/types/admin.types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8080";
 
@@ -67,4 +67,36 @@ export const adminApi = {
     api<AdminArticle>("PUT", `${base(site)}/admin/articles/${encodeURIComponent(id)}`, { token, body }),
   remove: (site: string, token: string, id: string) =>
     api<AdminArticle>("DELETE", `${base(site)}/admin/articles/${encodeURIComponent(id)}`, { token }),
+
+  listMedia: (site: string, token: string, page = 1, limit = 24) =>
+    api<MediaPage>("GET", `${base(site)}/admin/media?page=${page}&limit=${limit}`, { token }),
+  deleteMedia: (site: string, token: string, id: string) =>
+    api<void>("DELETE", `${base(site)}/admin/media/${encodeURIComponent(id)}`, { token }),
+
+  listUsers: (site: string, token: string) =>
+    api<{ items: Member[] }>("GET", `${base(site)}/admin/users`, { token }),
+  createUser: (site: string, token: string, body: unknown) =>
+    api<Member>("POST", `${base(site)}/admin/users`, { token, body }),
+  updateUser: (site: string, token: string, id: string, body: unknown) =>
+    api<Member>("PATCH", `${base(site)}/admin/users/${encodeURIComponent(id)}`, { token, body }),
+  changePassword: (site: string, token: string, body: unknown) =>
+    api<void>("POST", `${base(site)}/auth/password`, { token, body }),
 };
+
+/** Sends a multipart upload to the API. Kept apart from `api` because the body is a stream, not JSON. */
+export async function uploadMedia(site: string, token: string, file: File): Promise<MediaItem> {
+  const form = new FormData();
+  form.set("file", file, file.name);
+  const res = await fetch(`${API_URL}${base(site)}/admin/media`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    body: form,
+    cache: "no-store",
+  });
+  const data = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | MediaItem | null;
+  if (!res.ok) {
+    const e = (data as { error?: { code?: string; message?: string } } | null)?.error;
+    throw new ApiError(res.status, e?.code ?? "error", e?.message ?? `API ${res.status}`);
+  }
+  return data as MediaItem;
+}
