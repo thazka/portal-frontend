@@ -23,10 +23,28 @@ export interface CategoryRef {
   name: string;
 }
 
+/** Legacy flat block, still accepted when reading (the API converts stored bodies to documents). */
 export interface Block {
   type: "heading" | "paragraph";
   text: string;
 }
+
+export interface DocMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+/** A node of the article document (ProseMirror/Tiptap JSON). The API only stores whitelisted node types. */
+export interface DocNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: DocNode[];
+  marks?: DocMark[];
+  text?: string;
+}
+
+/** What the API returns as `body`; an old client may still see a block list. */
+export type ArticleBodyData = DocNode | Block[];
 
 export interface ArticleSummary {
   id: string;
@@ -41,7 +59,7 @@ export interface ArticleSummary {
 }
 
 export interface Article extends ArticleSummary {
-  body: Block[];
+  body: ArticleBodyData;
 }
 
 export interface ArticlePage {

@@ -170,7 +170,8 @@ interface CoverProps {
  */
 export function Cover({ src, seed, alt, sizes, art = "a", priority }: CoverProps) {
   if (src) {
-    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />;
+    // Our own uploads go through the image optimizer; an arbitrary external host cannot be allow-listed up front.
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!src.startsWith("/")} className="object-cover" />;
   }
   const drawing = art === "b" ? artB(seed) : art === "c" ? artC(seed) : artA(seed);
   return (

@@ -38,12 +38,7 @@ export function ArticlePage({ brand, article, related }: ArticleProps) {
           <Cover src={article.coverImageUrl} seed={article.slug} art="b" alt={article.title} sizes="(min-width: 1024px) 760px, 100vw" priority />
         </div>
 
-        <ArticleBody
-          blocks={article.body}
-          className="mt-8 max-w-[70ch]"
-          headingClassName="mt-10 text-balance text-2xl font-bold leading-snug"
-          paragraphClassName="mt-5 text-lg leading-8 text-neutral-800"
-        />
+        <ArticleBody body={article.body} className="mt-8 max-w-[70ch]" />
       </article>
 
       {related.length > 0 && (

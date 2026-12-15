@@ -48,5 +48,5 @@ const isInternal = (pathname: string, prefix: string) => pathname === prefix || 
 
 export const config = {
   // Skip internal Next.js routes and the root-level icon: they are shared by all brands, not tenant pages.
-  matcher: [{ source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|healthz).*)" }],
+  matcher: [{ source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|healthz|media).*)" }],
 };

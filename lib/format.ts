@@ -1,3 +1,5 @@
+import { plainText } from "@/lib/doc";
+import type { ArticleBodyData } from "@/types/api.types";
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "long",
@@ -24,7 +26,7 @@ export function formatDateTime(iso: string): string {
 }
 
 /** Estimated reading time in whole minutes (about 200 words per minute, at least 1). */
-export function readingMinutes(blocks: { text: string }[]): number {
-  const words = blocks.reduce((n, b) => n + b.text.split(/\s+/).filter(Boolean).length, 0);
+export function readingMinutes(body: ArticleBodyData): number {
+  const words = plainText(body).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
