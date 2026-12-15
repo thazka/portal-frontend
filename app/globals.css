@@ -131,3 +131,17 @@ html {
   .ticker-track { animation: none; will-change: auto; }
   .ticker-clone { display: none; }
 }
+
+/* Sideways strips (category menus, tabs): no scrollbar, a soft fade at the right edge hints there is more.
+   Touch, wheel, keyboard focus and screen readers still scroll it; the scrollbar was the ugly part. */
+.scroll-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-strip::-webkit-scrollbar { display: none; }
+@media (max-width: 1023px) {
+  .scroll-strip {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}

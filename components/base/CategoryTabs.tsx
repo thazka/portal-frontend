@@ -19,7 +19,7 @@ export function CategoryTabs({ title, groups }: { title: string; groups: Categor
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-cs-line">
         <h2 className="-mb-px border-b-[3px] border-cs-navy pb-2 text-2xl font-bold">{title}</h2>
-        <div role="tablist" aria-label={title} className="flex max-w-full gap-1 overflow-x-auto pb-2">
+        <div role="tablist" aria-label={title} className="scroll-strip flex max-w-full gap-1 overflow-x-auto pb-2">
           {groups.map((g, i) => (
             <button
               key={g.slug}

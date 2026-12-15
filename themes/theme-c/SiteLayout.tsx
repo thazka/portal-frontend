@@ -38,7 +38,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
       <nav aria-label="Kategori" className="bg-cs-tint">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
           <p className="hidden shrink-0 text-sm font-bold sm:block">Kategori</p>
-          <ul className="flex gap-1.5 overflow-x-auto text-sm font-medium">
+          <ul className="scroll-strip flex gap-1.5 overflow-x-auto text-sm font-medium">
             {categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/kategori/${c.slug}`} className="block whitespace-nowrap bg-cs-navy px-3 py-1.5 text-white hover:bg-cs-navydk">

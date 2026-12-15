@@ -26,7 +26,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
           <p className="hidden text-sm text-wn-mute sm:block">{formatDate(new Date().toISOString())}</p>
         </div>
         <nav aria-label="Kategori" className="bg-linear-to-r from-wn-red to-wn-reddk">
-          <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 text-[0.8125rem] font-semibold uppercase tracking-wide text-white">
+          <ul className="scroll-strip mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 text-[0.8125rem] font-semibold uppercase tracking-wide text-white">
             <li>
               <Link href="/" className="block whitespace-nowrap px-3 py-3.5 hover:bg-black/15">
                 Beranda

@@ -38,7 +38,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
           <Link href="/">
             <Logo name={brand.name} />
           </Link>
-          <nav aria-label="Kategori" className="-mx-1 w-full overflow-x-auto sm:mx-0 sm:w-auto sm:flex-1">
+          <nav aria-label="Kategori" className="scroll-strip -mx-1 w-full overflow-x-auto sm:mx-0 sm:w-auto sm:flex-1">
             <ul className="flex gap-1 px-1 text-[0.9375rem] font-medium text-neutral-700">
               {categories.map((c) => (
                 <li key={c.id}>
