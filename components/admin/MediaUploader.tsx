@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useMediaEndpoint } from "@/components/admin/MediaEndpoint";
 
 /** Upload button of the media page: sends the file, then refreshes the server-rendered grid. */
 export function MediaUploader() {
   const router = useRouter();
+  const endpoint = useMediaEndpoint();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -17,7 +19,7 @@ export function MediaUploader() {
     for (const file of Array.from(files)) {
       const body = new FormData();
       body.set("file", file);
-      const res = await fetch("/admin/api/media", { method: "POST", body });
+      const res = await fetch(endpoint, { method: "POST", body });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         setMessage({ ok: false, text: `${file.name}: ${data?.error ?? "gagal diunggah."}` });

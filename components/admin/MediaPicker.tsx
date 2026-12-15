@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMediaEndpoint } from "@/components/admin/MediaEndpoint";
 import { Modal } from "@/components/admin/Modal";
 import type { MediaItem, MediaPage } from "@/types/admin.types";
 
-const MEDIA_API = "/admin/api/media";
 
 export interface PickedImage {
   url: string;
@@ -31,6 +31,7 @@ export function MediaPicker({
   askAlt?: boolean;
   title?: string;
 }) {
+  const MEDIA_API = useMediaEndpoint();
   const [items, setItems] = useState<MediaItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -56,7 +57,7 @@ export function MediaPicker({
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [MEDIA_API]);
 
   useEffect(() => {
     if (open) {
