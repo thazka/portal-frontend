@@ -1,19 +1,95 @@
-# portal-frontend
+<div align="center">
 
-Situs publik multi-tenant: satu app Next.js 16 (App Router) yang menampilkan banyak brand, masing-masing dengan theme sendiri. Dasar SEO: halaman di-render di server dan di-cache (ISR), metadata dan structured data dibuat per brand.
+<img src="docs/images/logo.svg" alt="Portal Multi-Brand" width="520">
 
-## Menjalankan
+**Satu aplikasi Next.js yang melayani banyak situs berita, masing-masing dengan domain dan tampilan sendiri.**
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
+![status: demo](https://img.shields.io/badge/status-demo-orange)
+
+<img src="docs/images/hero.jpg" alt="Tiga brand demo: Warta Nusa, Sorot Media, dan Catatan Senja" width="100%">
+
+<sub>Tiga brand demo dari satu codebase. Brand, nama, dan isi artikel fiktif.</sub>
+
+</div>
+
+Frontend publik dan admin untuk portal berita multi-brand. Halaman dirender di server dan di-cache (ISR), metadata dan data terstruktur dibuat per brand, dan brand ditentukan dari nama domain yang diminta. Datanya datang dari [portal-backend](https://github.com/thazka/portal-backend).
+
+> [!NOTE]
+> **Status: demo.** Alur baca, SEO, login, dan pengelolaan artikel sudah berjalan dan diuji. Editor teks kaya, unggah gambar, jadwal terbit, dan manajemen pengguna belum ada. Rinciannya di bagian [Belum ada](#belum-ada).
+
+## Fitur
+
+- **Multi-brand dari satu codebase.** `proxy.ts` membaca `Host`, mencari brand lewat API, lalu memilih theme. Menambah brand adalah menambah data, bukan menambah kode.
+- **Tiga theme** (tata letak, tipografi, dan warna berbeda): Warta Nusa, Sorot Media, Catatan Senja. Tanpa slot iklan dan tanpa skrip pihak ketiga.
+- **SEO per brand.** Canonical, `sitemap.xml` dan `robots.txt` tiap domain, JSON-LD `NewsArticle`, Open Graph.
+- **Cepat.** Render di server, ISR sesuai permintaan, font di-host sendiri. Hasil Lighthouse mobile pada build lokal (9 halaman, tanpa CDN): Accessibility 100, Best Practices 100, SEO 100, Performance 98 sampai 100.
+- **Admin di `/admin` tiap brand.** Login per brand, daftar artikel dengan pencarian dan filter status, tulis, ubah, dan hapus. Setelah disimpan, halaman publik yang terkait langsung disegarkan, hanya untuk brand itu.
+- **Aman secara bawaan.** Cookie sesi `httpOnly` yang hanya berlaku di `/admin`, pemeriksaan sesi di setiap halaman dan aksi admin, admin `noindex` dan tidak bisa di-embed.
+
+## Tampilan
+
+| Warta Nusa (`theme-a`) | Sorot Media (`theme-b`) | Catatan Senja (`theme-c`) |
+|---|---|---|
+| <img src="docs/images/theme-a-warta-nusa.jpg" alt="Warta Nusa"> | <img src="docs/images/theme-b-sorot-media.jpg" alt="Sorot Media"> | <img src="docs/images/theme-c-catatan-senja.jpg" alt="Catatan Senja"> |
+
+<details>
+<summary>Admin: daftar artikel</summary>
+
+<img src="docs/images/admin-articles.jpg" alt="Daftar artikel di admin" width="100%">
+
+</details>
+
+## Cara kerja
+
+```mermaid
+flowchart LR
+  B[Browser] -->|warta.example.com| C[Caddy]
+  C --> P["proxy.ts<br/>Host → brand"]
+  P -->|/sites/brand| S[Theme A, B, atau C]
+  P -->|/admin → /manage/brand| M[Admin]
+  S --> A[(portal-backend)]
+  M --> A
+  P -. lookup host, cache 60 dtk .-> A
+```
+
+1. Browser meminta `warta.example.com/berita/…`.
+2. `proxy.ts` mencari brand untuk host itu (cache 60 detik) dan menulis ulang ke `/sites/{brand}/berita/…`. Alamat `/sites` dan `/manage` tidak bisa dibuka langsung.
+3. Layout brand memilih theme dari `brand.themeId`; theme hanya menerima data lewat props.
+
+## Mulai cepat
+
+Prasyarat: Node 24 dan pnpm 11 (`corepack enable`), serta [portal-backend](https://github.com/thazka/portal-backend) yang berjalan.
 
 ```bash
 cp .env.example .env.local   # API_URL harus menunjuk ke portal-backend
 pnpm install
-pnpm dev                     # http://warta.localhost:3000 (lihat README root untuk brand lain)
+pnpm dev                     # http://warta.localhost:3000
 pnpm typecheck
-pnpm build                   # menghasilkan .next/standalone (dijalankan di dalam image Docker)
-pnpm start                   # untuk cek build produksi lokal; Next.js memberi peringatan karena output standalone
+pnpm build                   # menghasilkan .next/standalone (dipakai image Docker)
 ```
 
-Node >= 24 dan pnpm 11. Di server, aplikasi dijalankan dari image Docker (`node server.js`), bukan `pnpm start`.
+Browser modern me-resolve `*.localhost` ke 127.0.0.1, jadi `sorot.localhost:3000` dan `catatan.localhost:3000` langsung bisa dibuka. Admin: `http://warta.localhost:3000/admin`.
+Di server, aplikasi dijalankan dari image Docker (`node server.js`), bukan `pnpm start`. Konfigurasi Docker Compose, Caddy, dan panduan deploy dipisah dari repo ini.
+
+### Variabel lingkungan
+
+| Variabel | Fungsi |
+|---|---|
+| `API_URL` | alamat portal-backend, hanya dibaca di server |
+| `PUBLIC_SCHEME` | `http` atau `https`, dipakai untuk canonical, sitemap, JSON-LD, dan cookie `Secure` |
+| `PUBLIC_PORT` | isi hanya bila situs tidak di port standar (mis. `3000` saat pengembangan) |
+| `REVALIDATE_SECRET` | rahasia untuk `POST /api/revalidate` (header `x-revalidate-secret`) |
+
+## Belum ada
+
+- Editor teks kaya (editor sekarang hanya blok paragraf dan subjudul), unggah gambar, jadwal terbit.
+- Manajemen pengguna dan peran dari antarmuka.
+- Jumlah dibaca (untuk daftar "populer" sungguhan), pencarian, dan "muat lebih banyak".
+- Cache bersama untuk lebih dari satu instance (lihat bagian cache di bawah).
 
 ## Struktur
 
@@ -24,6 +100,7 @@ app/
   icon.svg               ikon generik (dikecualikan dari proxy)
   healthz/               liveness probe
   api/revalidate/        webhook invalidasi cache (POST, header x-revalidate-secret)
+  manage/[site]/         admin per brand (login, daftar, tulis/ubah artikel); dibuka lewat /admin
   sites/[site]/          route internal per brand
     layout.tsx           memilih theme dari brand.themeId, metadata dasar brand
     page.tsx             beranda
@@ -33,8 +110,10 @@ app/
 themes/
   types.ts               kontrak theme: Layout, Home, Category, Article
   theme-a|b|c/           tiga layout berbeda
-components/base/         Cover, ArticleBody, Time, JsonLd (dipakai semua theme)
+components/base/         Cover, ArticleBody, cards, Ticker, CategoryTabs, JsonLd (dipakai semua theme)
+components/admin/        form login, form artikel, tombol konfirmasi (client components)
 lib/
+  admin/                 klien API admin, sesi (cookie httpOnly), refresh cache setelah simpan
   api.ts                 klien API + cache tags (satu-satunya tempat URL API ditulis)
   tenant.ts              lookup host -> brand dengan cache TTL (dibatasi ukurannya)
   seo.ts                 origin publik, JSON-LD, escape XML
