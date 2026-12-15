@@ -1,0 +1,269 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { ApiError } from "@/lib/admin/api";
+import { refreshPublic } from "@/lib/admin/revalidate";
+import { consoleApi, type RewriteResult, type Variant } from "@/lib/console/api";
+import { CONSOLE_COOKIE, assertConsoleHost, consoleCookieOptions, requireConsole } from "@/lib/console/session";
+
+const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "");
+
+export interface LoginState {
+  error?: string;
+  email?: string;
+}
+
+async function clientIp(): Promise<string | undefined> {
+  const xff = (await headers()).get("x-forwarded-for");
+  return xff?.split(",").pop()?.trim() || undefined;
+}
+
+export async function consoleLoginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
+  await assertConsoleHost();
+  const email = str(form.get("email")).trim();
+  const password = str(form.get("password"));
+  if (!email || !password) return { error: "Isi email dan kata sandi.", email };
+
+  let session;
+  try {
+    session = await consoleApi.login(email, password, await clientIp());
+  } catch (e) {
+    if (e instanceof ApiError) {
+      if (e.status === 429) return { error: "Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi.", email };
+      if (e.status === 401) return { error: "Email atau kata sandi salah.", email };
+    }
+    console.error("console login failed", e);
+    return { error: "Layanan sedang bermasalah. Coba lagi sebentar.", email };
+  }
+  (await cookies()).set(CONSOLE_COOKIE, session.token, consoleCookieOptions(new Date(session.expiresAt)));
+  redirect("/");
+}
+
+export async function consoleLogoutAction(): Promise<void> {
+  await assertConsoleHost();
+  const jar = await cookies();
+  const token = jar.get(CONSOLE_COOKIE)?.value;
+  if (token) await consoleApi.logout(token).catch((e) => console.error("console logout failed", e));
+  jar.set(CONSOLE_COOKIE, "", consoleCookieOptions());
+  redirect("/login");
+}
+
+// ---------------------------------------------------------------- rewrite
+
+/** What the editor typed, kept so a failed step never wipes the form and "write again" can reuse it. */
+export interface Source {
+  title: string;
+  body: Record<string, unknown>;
+  note: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  brands: string[];
+}
+
+export interface RewriteState {
+  error?: string;
+  fields?: Record<string, string>;
+  values?: { title: string; note: string; sourceLabel: string; sourceUrl: string; brands: string[] };
+  source?: Source;
+  result?: RewriteResult;
+  /** Categories of every brand that got a version, for the category select of each card. */
+  categories?: Record<string, { slug: string; name: string }[]>;
+}
+
+function parseDoc(raw: string): Record<string, unknown> | null {
+  try {
+    const data: unknown = JSON.parse(raw);
+    return data && typeof data === "object" && !Array.isArray(data) && (data as { type?: unknown }).type === "doc"
+      ? (data as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function rewriteError(e: unknown): { error: string; fields?: Record<string, string> } {
+  if (e instanceof ApiError) {
+    if (e.status === 401) redirect("/login");
+    if (e.status === 422) return { error: "Periksa kembali isian yang ditandai.", fields: e.fields };
+    if (e.status === 429) return { error: "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi." };
+    if (e.code === "ai_not_configured") return { error: "Penulisan ulang AI belum diaktifkan di server (GEMINI_API_KEY belum diisi)." };
+  }
+  console.error("rewrite failed", e);
+  return { error: "Gagal menghubungi layanan. Coba lagi sebentar." };
+}
+
+export async function rewriteAction(_prev: RewriteState, form: FormData): Promise<RewriteState> {
+  const { token } = await requireConsole();
+  const values = {
+    title: str(form.get("title")).trim(),
+    note: str(form.get("note")).trim(),
+    sourceLabel: str(form.get("sourceLabel")).trim(),
+    sourceUrl: str(form.get("sourceUrl")).trim(),
+    brands: form.getAll("brand").filter((v): v is string => typeof v === "string"),
+  };
+  const body = parseDoc(str(form.get("body")) || '{"type":"doc","content":[]}');
+  if (!body) return { values, error: "Isi artikel tidak valid. Muat ulang halaman lalu coba lagi." };
+
+  const source: Source = { ...values, body };
+  try {
+    const result = await consoleApi.rewrite(token, {
+      title: values.title,
+      body,
+      brands: values.brands,
+      note: values.note || undefined,
+      sourceLabel: values.sourceLabel || undefined,
+      sourceUrl: values.sourceUrl || undefined,
+    });
+    const categories: Record<string, { slug: string; name: string }[]> = {};
+    await Promise.all(
+      result.variants.map(async (v) => {
+        categories[v.brand] = await consoleApi.categories(token, v.brand).catch(() => []);
+      }),
+    );
+    return { values, source, result, categories };
+  } catch (e) {
+    return { values, source, ...rewriteError(e) };
+  }
+}
+
+/** Writes one brand's version again (the editor did not like it). */
+export async function regenerateAction(source: Source, brand: string): Promise<{ variant?: Variant; error?: string }> {
+  const { token } = await requireConsole();
+  if (typeof brand !== "string" || !source || typeof source.title !== "string" || !parseDoc(JSON.stringify(source.body))) {
+    return { error: "Permintaan tidak valid." };
+  }
+  try {
+    const res = await consoleApi.rewrite(token, {
+      title: source.title,
+      body: source.body,
+      brands: [brand],
+      note: source.note || undefined,
+      sourceLabel: source.sourceLabel || undefined,
+      sourceUrl: source.sourceUrl || undefined,
+    });
+    if (res.variants[0]) return { variant: res.variants[0] };
+    return { error: res.failures[0]?.message ?? "Gagal menulis ulang." };
+  } catch (e) {
+    return { error: rewriteError(e).error };
+  }
+}
+
+// ---------------------------------------------------------------- publish
+
+export interface PublishItem {
+  brand: string;
+  title: string;
+  excerpt: string;
+  body: Record<string, unknown>;
+  categorySlug: string;
+  authorName: string;
+}
+
+export interface PublishResult {
+  brand: string;
+  ok: boolean;
+  id?: string;
+  status?: string;
+  message?: string;
+}
+
+export interface PublishState {
+  error?: string;
+  results?: PublishResult[];
+}
+
+const OWN_MEDIA = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/[a-f0-9]{32}\.(?:jpg|png|gif|webp)$/;
+
+/** Every image source in a document, in reading order. */
+function imageSources(node: unknown, out: string[] = []): string[] {
+  if (Array.isArray(node)) node.forEach((n) => imageSources(n, out));
+  else if (node && typeof node === "object") {
+    const n = node as { type?: unknown; attrs?: { src?: unknown }; content?: unknown };
+    if (n.type === "image" && typeof n.attrs?.src === "string") out.push(n.attrs.src);
+    imageSources(n.content, out);
+  }
+  return out;
+}
+
+async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "PUBLISHED"): Promise<PublishResult> {
+  try {
+    // 1. Pull the images this story uses into this brand's own library.
+    let body: Record<string, unknown> = item.body;
+    for (const from of new Set(imageSources(body).map((s) => OWN_MEDIA.exec(s)?.[1]).filter((s): s is string => !!s && s !== item.brand))) {
+      body = (await consoleApi.importMedia(token, item.brand, { fromSlug: from, body })).body as unknown as Record<string, unknown>;
+    }
+    const cover = imageSources(body).find((s) => OWN_MEDIA.exec(s)?.[1] === item.brand) ?? "";
+
+    // 2. Save the article. Two stories with the same headline in one brand get -2, -3 ... after the slug.
+    const payload = {
+      title: item.title,
+      excerpt: item.excerpt,
+      body,
+      categorySlug: item.categorySlug,
+      authorName: item.authorName,
+      coverImageUrl: cover,
+      status,
+    };
+    let saved;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        saved = await consoleApi.createArticle(token, item.brand, attempt === 1 ? payload : { ...payload, slug: `${slugify(item.title)}-${attempt}` });
+        break;
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 409 && attempt < 5)) throw e;
+      }
+    }
+    if (status === "PUBLISHED") refreshPublic(item.brand, [saved.slug], [saved.categorySlug]);
+    return { brand: item.brand, ok: true, id: saved.id, status };
+  } catch (e) {
+    if (e instanceof ApiError) {
+      if (e.status === 401) redirect("/login");
+      const first = Object.values(e.fields ?? {})[0];
+      return { brand: item.brand, ok: false, message: first ?? e.message };
+    }
+    console.error("publish failed", item.brand, e);
+    return { brand: item.brand, ok: false, message: "Gagal menyimpan. Coba lagi sebentar." };
+  }
+}
+
+function slugify(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100);
+}
+
+export async function publishAction(_prev: PublishState, form: FormData): Promise<PublishState> {
+  const { token } = await requireConsole();
+  let items: PublishItem[];
+  try {
+    items = JSON.parse(str(form.get("items")));
+    if (!Array.isArray(items) || items.length === 0 || items.length > 6) throw new Error("items");
+    for (const i of items) {
+      if (typeof i.brand !== "string" || typeof i.title !== "string" || typeof i.excerpt !== "string" || !parseDoc(JSON.stringify(i.body))) throw new Error("item");
+    }
+  } catch {
+    return { error: "Data tidak valid. Muat ulang halaman lalu coba lagi." };
+  }
+  const status = str(form.get("status")) === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+
+  // Only brands the platform really has: the slug comes from the browser.
+  let known: Set<string>;
+  try {
+    known = new Set((await consoleApi.brands(token)).map((b) => b.slug));
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect("/login");
+    return { error: "Gagal memuat daftar brand. Coba lagi sebentar." };
+  }
+  const results: PublishResult[] = [];
+  for (const item of items) {
+    if (!known.has(item.brand)) {
+      results.push({ brand: item.brand, ok: false, message: "Brand tidak dikenal." });
+      continue;
+    }
+    results.push(await publishOne(token, item, status));
+  }
+  return { results };
+}
