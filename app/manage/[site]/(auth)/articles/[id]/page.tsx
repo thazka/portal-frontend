@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ArticleForm } from "@/components/admin/ArticleForm";
 import { PageHeader } from "@/components/ui/ui";
@@ -6,7 +7,7 @@ import { requireSession } from "@/lib/admin/session";
 import { getCategories } from "@/lib/api";
 import { canPublish } from "@/types/admin.types";
 
-export const metadata = { title: "Ubah artikel" };
+export const metadata: Metadata = { title: "Ubah artikel" };
 
 export default async function EditArticlePage({ params }: { params: Promise<{ site: string; id: string }> }) {
   const { site, id } = await params;

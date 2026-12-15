@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { AuthCard } from "@/components/ui/AuthCard";
 import { getBrand } from "@/lib/api";
 import { ADMIN_PATH, getSession } from "@/lib/admin/session";
 
-export const metadata = { title: "Masuk" };
+export const metadata: Metadata = { title: "Masuk" };
 
 export default async function LoginPage({ params }: { params: Promise<{ site: string }> }) {
   const { site } = await params;

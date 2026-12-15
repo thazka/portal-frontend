@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setUserActiveAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
@@ -9,7 +10,7 @@ import { requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
 import { ROLE_LABEL } from "@/types/admin.types";
 
-export const metadata = { title: "Pengguna" };
+export const metadata: Metadata = { title: "Pengguna" };
 
 const NOTICES: Record<string, string> = {
   created: "Pengguna ditambahkan.",

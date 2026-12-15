@@ -96,7 +96,7 @@ export function MediaPicker({
   return (
     <Modal open={open} onClose={onClose} title={title} wide>
       <div className="flex flex-wrap items-center gap-3">
-        <label className={`${buttonClass("primary")} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600`}>
+        <label className={`${buttonClass("primary")} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600`}>
           Unggah gambar
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="sr-only"
             onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />

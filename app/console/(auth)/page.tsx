@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { buttonClass } from "@/components/ui/styles";
 import { Badge, PageHeader } from "@/components/ui/ui";
 import { consoleApi } from "@/lib/console/api";
 import { requireConsole } from "@/lib/console/session";
 
-export const metadata = { title: "Brand · Konsol" };
+export const metadata: Metadata = { title: "Brand · Konsol" };
 
 export default async function BrandsPage() {
   const { token } = await requireConsole();

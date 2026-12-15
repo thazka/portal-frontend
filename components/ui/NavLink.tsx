@@ -51,7 +51,7 @@ export function NavLink({ item, tone, layout }: { item: NavItem; tone: ShellTone
       aria-current={active ? "page" : undefined}
       className={`${shape} ${look} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500`}
     >
-      <Icon name={item.icon} className="size-[1.125rem] shrink-0" />
+      <Icon name={item.icon} className="size-4.5 shrink-0" />
       {item.label}
     </Link>
   );

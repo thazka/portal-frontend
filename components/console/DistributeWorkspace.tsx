@@ -146,7 +146,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
               {shown.map((b) => {
                 const on = chosen.includes(b.slug);
                 return (
-                  <label key={`${b.slug}:${epoch}`} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600 ${on ? "border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+                  <label key={`${b.slug}:${epoch}`} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600 ${on ? "border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
                     <input type="checkbox" className="size-4 accent-indigo-600" name="brand" value={b.slug} checked={on} disabled={!on && chosen.length >= MAX_BRANDS} onChange={() => toggle(b.slug)} />
                     <span>{b.name}</span>
                     <span className="ml-auto text-xs font-normal text-slate-500">{b.themeId}</span>
@@ -304,7 +304,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
                     </div>
                   </div>
 
-                  <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-[:checked]:border-indigo-300 has-[:checked]:bg-indigo-50/60">
+                  <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-checked:border-indigo-300 has-checked:bg-indigo-50/60">
                     <input type="checkbox" checked={d.featured} onChange={(e) => patch(v.brand, { featured: e.target.checked })} className="mt-0.5 size-4 accent-indigo-600" />
                     <span>
                       Berita pilihan

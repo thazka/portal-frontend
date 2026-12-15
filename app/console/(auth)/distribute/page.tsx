@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { DistributeWorkspace } from "@/components/console/DistributeWorkspace";
 import { PageHeader } from "@/components/ui/ui";
 import { consoleApi } from "@/lib/console/api";
 import { requireConsole } from "@/lib/console/session";
 
-export const metadata = { title: "Tulis untuk banyak brand · Konsol" };
+export const metadata: Metadata = { title: "Tulis untuk banyak brand · Konsol" };
 
 export default async function DistributePage() {
   const { token } = await requireConsole();

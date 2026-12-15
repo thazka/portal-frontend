@@ -39,7 +39,7 @@ export function MediaUploader() {
 
   return (
     <div>
-      <label className={`${buttonClass("primary")} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600`}>
+      <label className={`${buttonClass("primary")} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600`}>
         {busy ? "Mengunggah…" : "Unggah gambar"}
         <input ref={ref} type="file" multiple disabled={busy} accept="image/jpeg,image/png,image/gif,image/webp" className="sr-only"
           onChange={(e) => e.target.files?.length && void send(e.target.files)} />

@@ -59,7 +59,7 @@ export function AppShell({
   const logout = (
     <form action={logoutAction}>
       <button type="submit" className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${t.action}`}>
-        <Icon name="logout" className="size-[1.125rem]" />
+        <Icon name="logout" className="size-4.5" />
         Keluar
       </button>
     </form>
@@ -83,7 +83,7 @@ export function AppShell({
         <div className={`space-y-1 border-t px-3 py-3 ${t.divider}`}>
           {siteHref && (
             <a href={siteHref} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${t.action}`}>
-              <Icon name="external" className="size-[1.125rem]" />
+              <Icon name="external" className="size-4.5" />
               Lihat situs
               <span className="sr-only">(tab baru)</span>
             </a>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteArticleAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
@@ -9,7 +10,7 @@ import { ADMIN_PATH, requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
 import { STATUS_LABEL, type ArticleStatus, type StatusFilter } from "@/types/admin.types";
 
-export const metadata = { title: "Artikel" };
+export const metadata: Metadata = { title: "Artikel" };
 
 const NOTICES: Record<string, { tone: Tone; text: string }> = {
   saved: { tone: "success", text: "Artikel disimpan." },
@@ -94,7 +95,7 @@ export default async function ArticlesPage({
           <label className="sr-only" htmlFor="q">Cari judul</label>
           <div className="relative">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-            <input id="q" name="q" type="search" defaultValue={q} placeholder="Cari judul…" maxLength={100} className={`${fieldClass} !mt-0 w-full pl-9 sm:w-64`} />
+            <input id="q" name="q" type="search" defaultValue={q} placeholder="Cari judul…" maxLength={100} className={`${fieldClass} mt-0! w-full pl-9 sm:w-64`} />
           </div>
           <button type="submit" className={buttonClass("secondary")}>Cari</button>
         </form>
@@ -106,7 +107,7 @@ export default async function ArticlesPage({
         </EmptyState>
       ) : (
         <div className="relative overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="w-full min-w-160 text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Judul</th>

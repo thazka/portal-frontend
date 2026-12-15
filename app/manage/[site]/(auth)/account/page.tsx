@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { ChangePasswordForm } from "@/components/admin/UserForms";
 import { Avatar, Card, PageHeader, Panel } from "@/components/ui/ui";
 import { requireSession } from "@/lib/admin/session";
 import { ROLE_LABEL } from "@/types/admin.types";
 
-export const metadata = { title: "Akun" };
+export const metadata: Metadata = { title: "Akun" };
 
 export default async function AccountPage({ params }: { params: Promise<{ site: string }> }) {
   const { site } = await params;

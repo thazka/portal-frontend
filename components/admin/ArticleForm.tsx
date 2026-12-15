@@ -113,7 +113,7 @@ export function ArticleForm({
             )}
 
             <div>
-              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50 has-[:checked]:border-indigo-300 has-[:checked]:bg-indigo-50/60">
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50 has-checked:border-indigo-300 has-checked:bg-indigo-50/60">
                 <input type="checkbox" name="featured" value="on" className="mt-0.5 size-4 accent-indigo-600"
                   defaultChecked={v ? v.featured === "on" : (article?.featured ?? false)} />
                 <span className="text-sm font-medium text-slate-900">
@@ -182,7 +182,7 @@ export function ArticleForm({
             <div>
               <label htmlFor="coverImageUrl" className="sr-only">Alamat gambar sampul</label>
               <input id="coverImageUrl" name="coverImageUrl" value={cover} onChange={(e) => setCover(e.target.value)} maxLength={500}
-                placeholder="Unggah, atau tempel URL https://…" aria-invalid={!!err.coverImageUrl} aria-describedby="cover-err" className={`${fieldClass} !mt-0`} />
+                placeholder="Unggah, atau tempel URL https://…" aria-invalid={!!err.coverImageUrl} aria-describedby="cover-err" className={`${fieldClass} mt-0!`} />
               <FieldError id="cover-err" message={err.coverImageUrl} />
             </div>
             <div className="flex gap-2">

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { deleteMediaAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { MediaUploader } from "@/components/admin/MediaUploader";
@@ -7,7 +8,7 @@ import { adminApi } from "@/lib/admin/api";
 import { ADMIN_PATH, requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
 
-export const metadata = { title: "Gambar" };
+export const metadata: Metadata = { title: "Gambar" };
 
 const LIMIT = 24;
 
