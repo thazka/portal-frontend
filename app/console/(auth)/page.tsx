@@ -1,3 +1,5 @@
+import { buttonClass } from "@/components/ui/styles";
+import { Badge, PageHeader } from "@/components/ui/ui";
 import { consoleApi } from "@/lib/console/api";
 import { requireConsole } from "@/lib/console/session";
 
@@ -10,29 +12,29 @@ export default async function BrandsPage() {
 
   return (
     <main>
-      <h1 className="mb-1 text-2xl font-semibold">Brand</h1>
-      <p className="mb-4 text-sm text-slate-600">
-        {brands.length} brand aktif. Membuat brand atau domain baru dilakukan operator dengan <code>portalctl</code>.
-      </p>
-      <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
+      <PageHeader
+        title="Brand"
+        description={<>{brands.length} brand aktif. Membuat brand atau domain baru dilakukan operator dengan <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">portalctl</code>.</>}
+      />
+      <div className="relative overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" className="px-3 py-2 font-medium">Brand</th>
-              <th scope="col" className="px-3 py-2 font-medium">Tema</th>
-              <th scope="col" className="px-3 py-2 font-medium">Domain</th>
-              <th scope="col" className="px-3 py-2 font-medium">Admin</th>
+              <th scope="col" className="px-4 py-3.5 font-medium">Brand</th>
+              <th scope="col" className="px-4 py-3.5 font-medium">Tema</th>
+              <th scope="col" className="px-4 py-3.5 font-medium">Domain</th>
+              <th scope="col" className="px-4 py-3.5 font-medium">Admin</th>
             </tr>
           </thead>
           <tbody>
             {brands.map((b) => (
-              <tr key={b.slug} className="border-t border-slate-100">
-                <th scope="row" className="px-3 py-2 font-medium">{b.name}</th>
-                <td className="px-3 py-2">{b.themeId}</td>
-                <td className="px-3 py-2">{b.primaryHost || "—"}</td>
-                <td className="px-3 py-2">
+              <tr key={b.slug} className="border-t border-slate-100 hover:bg-slate-50/60">
+                <th scope="row" className="px-4 py-3.5 font-medium">{b.name}</th>
+                <td className="px-4 py-3.5"><Badge>{b.themeId}</Badge></td>
+                <td className="px-4 py-3.5">{b.primaryHost || "—"}</td>
+                <td className="px-4 py-3.5">
                   {b.primaryHost ? (
-                    <a href={`${scheme}://${b.primaryHost}/admin`} className="underline" rel="noreferrer">Buka admin</a>
+                    <a href={`${scheme}://${b.primaryHost}/admin`} className={buttonClass("secondary", "sm")} rel="noreferrer">Buka admin</a>
                   ) : (
                     "—"
                   )}

@@ -12,13 +12,16 @@ import { MediaEndpointProvider } from "@/components/admin/MediaEndpoint";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { RichEditor } from "@/components/admin/RichEditor";
 import { ArticleBody } from "@/components/base/ArticleBody";
+import { buttonClass, errorClass, fieldClass, hintClass, labelClass, linkClass } from "@/components/ui/styles";
+import { Notice } from "@/components/ui/ui";
 import type { ConsoleBrand, Variant } from "@/lib/console/api";
 import type { ArticleBodyData } from "@/types/api.types";
 
 const MAX_BRANDS = 6;
-const input = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2";
-const primary = "rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:opacity-60";
-const secondary = "rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-100 disabled:opacity-60";
+const input = fieldClass;
+const primary = buttonClass("primary");
+const secondary = buttonClass("secondary", "sm");
+const card = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
 
 const rewriteInitial: RewriteState = {};
 const publishInitial: PublishState = {};
@@ -39,7 +42,7 @@ interface Draft {
 type FeaturedMode = "ai" | "all" | "none";
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-sm text-red-700">{message}</p> : null;
+  return message ? <p className={errorClass}>{message}</p> : null;
 }
 
 export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
@@ -127,15 +130,13 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   const origin = typeof window === "undefined" ? "" : window.location;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <MediaEndpointProvider value={`/files/${library}`}>
-        <form action={action} className="space-y-5" noValidate>
-          {state.error && (
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p>
-          )}
+        <form action={action} className={`${card} space-y-6`} noValidate>
+          {state.error && <Notice tone="danger">{state.error}</Notice>}
 
           <fieldset>
-            <legend className="text-sm font-medium">
+            <legend className={labelClass}>
               Brand tujuan <span className="font-normal text-slate-500">(pilih 1–{MAX_BRANDS}, dipilih {chosen.length})</span>
             </legend>
             {brands.length > 8 && (
@@ -145,10 +146,10 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
               {shown.map((b) => {
                 const on = chosen.includes(b.slug);
                 return (
-                  <label key={`${b.slug}:${epoch}`} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${on ? "border-slate-900 bg-slate-50" : "border-slate-300 bg-white"}`}>
-                    <input type="checkbox" name="brand" value={b.slug} checked={on} disabled={!on && chosen.length >= MAX_BRANDS} onChange={() => toggle(b.slug)} />
+                  <label key={`${b.slug}:${epoch}`} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-indigo-600 ${on ? "border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+                    <input type="checkbox" className="size-4 accent-indigo-600" name="brand" value={b.slug} checked={on} disabled={!on && chosen.length >= MAX_BRANDS} onChange={() => toggle(b.slug)} />
                     <span>{b.name}</span>
-                    <span className="ml-auto text-xs text-slate-500">{b.themeId}</span>
+                    <span className="ml-auto text-xs font-normal text-slate-500">{b.themeId}</span>
                   </label>
                 );
               })}
@@ -157,41 +158,41 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
           </fieldset>
 
           <div>
-            <label htmlFor="title" className="block text-sm font-medium">Judul berita</label>
+            <label htmlFor="title" className={labelClass}>Judul berita</label>
             <input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required className={input} aria-invalid={!!state.fields?.title} />
             <FieldError message={state.fields?.title} />
           </div>
 
           <div>
-            <span className="block text-sm font-medium">Gambar sampul <span className="font-normal text-slate-500">(opsional, dipakai di semua situs)</span></span>
+            <span className={labelClass}>Gambar sampul <span className="font-normal text-slate-500">(opsional, dipakai di semua situs)</span></span>
             <div className="mt-1 flex flex-wrap items-center gap-3">
               {cover ? (
                 // eslint-disable-next-line @next/next/no-img-element -- console preview of a library image
-                <img src={cover} alt="Pratinjau sampul" className="h-16 w-28 rounded border border-slate-200 object-cover" />
+                <img src={cover} alt="Pratinjau sampul" className="h-16 w-28 rounded-lg border border-slate-200 object-cover" />
               ) : (
-                <span className="rounded border border-dashed border-slate-300 px-3 py-2 text-xs text-slate-500">Kosong: memakai gambar pertama di isi berita</span>
+                <span className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-xs text-slate-500">Kosong: memakai gambar pertama di isi berita</span>
               )}
               <button type="button" onClick={() => setPickCover(true)} className={secondary}>{cover ? "Ganti sampul" : "Pilih atau unggah sampul"}</button>
-              {cover && <button type="button" onClick={() => setCover("")} className="text-sm text-red-700 hover:underline">Hapus sampul</button>}
+              {cover && <button type="button" onClick={() => setCover("")} className={buttonClass("danger", "sm")}>Hapus sampul</button>}
             </div>
-            <p className="mt-1 text-xs text-slate-500">Tidak dikirim ke AI. Saat disimpan, gambar disalin ke pustaka tiap brand.</p>
+            <p className={hintClass}>Tidak dikirim ke AI. Saat disimpan, gambar disalin ke pustaka tiap brand.</p>
             <MediaPicker open={pickCover} onClose={() => setPickCover(false)} title="Gambar sampul"
               onPick={(img) => { setCover(img.url); setPickCover(false); }} />
           </div>
 
           <div>
-            <label htmlFor="featured-mode" className="block text-sm font-medium">Berita pilihan di beranda</label>
+            <label htmlFor="featured-mode" className={labelClass}>Berita pilihan di beranda</label>
             <select id="featured-mode" value={featuredMode} onChange={(e) => setFeaturedMode(e.target.value as FeaturedMode)} className={`${input} max-w-sm`}>
               <option value="ai">AI yang menentukan untuk tiap brand</option>
               <option value="all">Jadikan pilihan di semua brand</option>
               <option value="none">Jangan jadikan pilihan</option>
             </select>
-            <p className="mt-1 text-xs text-slate-500">Menentukan isi awal kotak “Berita pilihan” di tiap kartu hasil. Anda tetap bisa mengubahnya sebelum menyimpan.</p>
+            <p className={hintClass}>Menentukan isi awal kotak “Berita pilihan” di tiap kartu hasil. Anda tetap bisa mengubahnya sebelum menyimpan.</p>
           </div>
 
           <div>
-            <span className="block text-sm font-medium">Isi berita</span>
-            <p className="mb-1 text-xs text-slate-500">
+            <span className={labelClass}>Isi berita</span>
+            <p className="mb-2 text-xs leading-5 text-slate-500">
               Gambar yang disisipkan diunggah ke pustaka brand pertama yang dipilih, lalu disalin ke brand lain saat disimpan.
             </p>
             <RichEditor initial={state.source?.body as ArticleBodyData | undefined} invalid={!!state.fields?.body} />
@@ -199,23 +200,23 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
           </div>
 
           <div>
-            <label htmlFor="note" className="block text-sm font-medium">Catatan untuk AI <span className="font-normal text-slate-500">(opsional)</span></label>
+            <label htmlFor="note" className={labelClass}>Catatan untuk AI <span className="font-normal text-slate-500">(opsional)</span></label>
             <input id="note" name="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Contoh: tekankan dampaknya bagi warga" className={input} />
             <FieldError message={state.fields?.note} />
           </div>
 
-          <div className="rounded-md border border-slate-200 bg-white p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" checked={cite} onChange={(e) => setCite(e.target.checked)} /> Cantumkan sumber di akhir tiap artikel
+          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+            <label className="flex items-center gap-2.5 text-sm font-medium">
+              <input type="checkbox" className="size-4 accent-indigo-600" checked={cite} onChange={(e) => setCite(e.target.checked)} /> Cantumkan sumber di akhir tiap artikel
             </label>
             {cite && (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="sourceLabel" className="block text-sm">Nama sumber</label>
+                  <label htmlFor="sourceLabel" className={labelClass}>Nama sumber</label>
                   <input id="sourceLabel" name="sourceLabel" value={sourceLabel} onChange={(e) => setSourceLabel(e.target.value)} maxLength={150} placeholder="Siaran pers Dinas Perhubungan" className={input} />
                 </div>
                 <div>
-                  <label htmlFor="sourceUrl" className="block text-sm">Tautan sumber <span className="text-slate-500">(opsional)</span></label>
+                  <label htmlFor="sourceUrl" className={labelClass}>Tautan sumber <span className="text-slate-500">(opsional)</span></label>
                   <input id="sourceUrl" name="sourceUrl" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} maxLength={500} placeholder="https://…" className={input} />
                 </div>
               </div>
@@ -234,19 +235,19 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
 
       {state.result && (
         <section aria-labelledby="hasil" className="space-y-5">
-          <h2 id="hasil" className="text-xl font-semibold">Hasil per brand</h2>
+          <h2 id="hasil" className="text-xl font-semibold tracking-tight text-slate-900">Hasil per brand</h2>
 
           {state.result.failures.map((f) => (
-            <p key={f.brand} role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+            <Notice key={f.brand} tone="danger">
               <strong>{bySlug.get(f.brand)?.name ?? f.brand}:</strong> {f.message}
-            </p>
+            </Notice>
           ))}
 
           <form action={publishForm} className="space-y-5">
             <input type="hidden" name="items" value={items} />
             {commonCategories.length > 0 && variants.length > 1 && (
-              <div className="rounded-md border border-slate-200 bg-white p-3">
-                <label htmlFor="all-cat" className="block text-sm font-medium">Kategori untuk semua brand</label>
+              <div className={card}>
+                <label htmlFor="all-cat" className={labelClass}>Kategori untuk semua brand</label>
                 <select id="all-cat" value="" className={`${input} max-w-xs`}
                   onChange={(e) => {
                     const slug = e.target.value;
@@ -256,7 +257,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
                   <option value="">Pilih untuk menyamakan…</option>
                   {commonCategories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                 </select>
-                <p className="mt-1 text-xs text-slate-500">Hanya kategori yang dimiliki semua brand di bawah. Tiap brand tetap bisa diubah sendiri.</p>
+                <p className={hintClass}>Hanya kategori yang dimiliki semua brand di bawah. Tiap brand tetap bisa diubah sendiri.</p>
               </div>
             )}
             {variants.map((v) => {
@@ -266,45 +267,45 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
               const categories = state.categories?.[v.brand] ?? [];
               const done = published.results?.find((r) => r.brand === v.brand);
               return (
-                <article key={v.brand} className="rounded-lg border border-slate-200 bg-white p-4">
+                <article key={v.brand} className={card}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold">{brand?.name ?? v.brand} <span className="text-sm font-normal text-slate-500">· {brand?.themeId}</span></h3>
+                    <h3 className="text-lg font-semibold text-slate-900">{brand?.name ?? v.brand} <span className="text-sm font-normal text-slate-500">· {brand?.themeId}</span></h3>
                     <button type="button" onClick={() => again(v.brand)} disabled={regenerating !== null} className={secondary}>
                       {regenerating === v.brand ? "Menulis ulang…" : "Tulis ulang versi ini"}
                     </button>
                   </div>
-                  {regenError[v.brand] && <p role="alert" className="mt-2 text-sm text-red-700">{regenError[v.brand]}</p>}
+                  {regenError[v.brand] && <Notice tone="danger" className="mt-3">{regenError[v.brand]}</Notice>}
 
                   {d.warnings.length > 0 && (
-                    <ul className="mt-3 space-y-1 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    <ul className="mt-3 space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
                       {d.warnings.map((w) => <li key={w}>⚠ {w}</li>)}
                     </ul>
                   )}
 
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label htmlFor={`t-${v.brand}`} className="block text-sm font-medium">Judul</label>
+                      <label htmlFor={`t-${v.brand}`} className={labelClass}>Judul</label>
                       <input id={`t-${v.brand}`} value={d.title} maxLength={200} onChange={(e) => patch(v.brand, { title: e.target.value })} className={input} />
                     </div>
                     <div className="sm:col-span-2">
-                      <label htmlFor={`e-${v.brand}`} className="block text-sm font-medium">Ringkasan</label>
+                      <label htmlFor={`e-${v.brand}`} className={labelClass}>Ringkasan</label>
                       <textarea id={`e-${v.brand}`} value={d.excerpt} maxLength={400} rows={2} onChange={(e) => patch(v.brand, { excerpt: e.target.value })} className={input} />
                     </div>
                     <div>
-                      <label htmlFor={`c-${v.brand}`} className="block text-sm font-medium">Kategori</label>
+                      <label htmlFor={`c-${v.brand}`} className={labelClass}>Kategori</label>
                       <select id={`c-${v.brand}`} value={d.categorySlug} onChange={(e) => patch(v.brand, { categorySlug: e.target.value })} className={input}>
                         <option value="">Pilih kategori…</option>
                         {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label htmlFor={`a-${v.brand}`} className="block text-sm font-medium">Nama penulis yang tampil</label>
+                      <label htmlFor={`a-${v.brand}`} className={labelClass}>Nama penulis yang tampil</label>
                       <input id={`a-${v.brand}`} value={d.authorName} maxLength={100} onChange={(e) => patch(v.brand, { authorName: e.target.value })} className={input} />
                     </div>
                   </div>
 
-                  <label className="mt-4 flex items-start gap-2 text-sm font-medium">
-                    <input type="checkbox" checked={d.featured} onChange={(e) => patch(v.brand, { featured: e.target.checked })} className="mt-1" />
+                  <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-[:checked]:border-indigo-300 has-[:checked]:bg-indigo-50/60">
+                    <input type="checkbox" checked={d.featured} onChange={(e) => patch(v.brand, { featured: e.target.checked })} className="mt-0.5 size-4 accent-indigo-600" />
                     <span>
                       Berita pilihan
                       <span className="mt-0.5 block text-xs font-normal text-slate-500">
@@ -314,32 +315,32 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
                   </label>
 
                   <details className="mt-4">
-                    <summary className="cursor-pointer text-sm font-medium">Lihat isi</summary>
-                    <div className="mt-3 max-h-96 overflow-y-auto rounded-md border border-slate-100 bg-slate-50 p-4">
+                    <summary className="cursor-pointer text-sm font-medium text-indigo-700 hover:underline">Lihat isi</summary>
+                    <div className="mt-3 max-h-96 overflow-y-auto rounded-lg border border-slate-100 bg-slate-50 p-4">
                       <ArticleBody body={d.body} />
                     </div>
                     <p className="mt-2 text-xs text-slate-500">Untuk menyunting isi, simpan sebagai draf lalu buka artikelnya di admin brand.</p>
                   </details>
 
                   {done && (
-                    <p role="status" className={`mt-3 rounded-md px-3 py-2 text-sm ${done.ok ? "bg-green-50 text-green-900" : "bg-red-50 text-red-800"}`}>
+                    <Notice tone={done.ok ? "success" : "danger"} className="mt-4">
                       {done.ok ? (
                         <>
                           Tersimpan sebagai {done.status === "PUBLISHED" ? "artikel terbit" : "draf"}.{" "}
                           {brand?.primaryHost && (
-                            <a className="underline" href={`${origin && origin.protocol}//${brand.primaryHost}${origin && origin.port ? `:${origin.port}` : ""}/admin/articles/${done.id}`}>Buka di admin brand</a>
+                            <a className={linkClass} href={`${origin && origin.protocol}//${brand.primaryHost}${origin && origin.port ? `:${origin.port}` : ""}/admin/articles/${done.id}`}>Buka di admin brand</a>
                           )}
                         </>
                       ) : (
                         <>Gagal: {done.message}</>
                       )}
-                    </p>
+                    </Notice>
                   )}
                 </article>
               );
             })}
 
-            {published.error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{published.error}</p>}
+            {published.error && <Notice tone="danger">{published.error}</Notice>}
 
             {variants.length > 0 && (
               <div className="flex flex-wrap items-center gap-3">
