@@ -9,6 +9,7 @@ import {
   type RewriteState,
 } from "@/app/console/actions";
 import { MediaEndpointProvider } from "@/components/admin/MediaEndpoint";
+import { MediaPicker } from "@/components/admin/MediaPicker";
 import { RichEditor } from "@/components/admin/RichEditor";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import type { ConsoleBrand, Variant } from "@/lib/console/api";
@@ -48,6 +49,10 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   const [sourceUrl, setSourceUrl] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const [filter, setFilter] = useState("");
+  // One cover for every site. The AI never sees it; the save step copies it into each brand's library.
+  // Empty means "the first image of the story".
+  const [cover, setCover] = useState("");
+  const [pickCover, setPickCover] = useState(false);
 
   const bySlug = useMemo(() => new Map(brands.map((b) => [b.slug, b])), [brands]);
   const shown = brands.filter((b) => b.name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -104,7 +109,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   const items = JSON.stringify(
     variants.map((v) => {
       const d = drafts[v.brand];
-      return d && { brand: v.brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName };
+      return d && { brand: v.brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover };
     }),
   );
   const incomplete = variants.some((v) => !drafts[v.brand]?.title.trim() || !drafts[v.brand]?.categorySlug);
@@ -144,6 +149,23 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
             <label htmlFor="title" className="block text-sm font-medium">Judul berita</label>
             <input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required className={input} aria-invalid={!!state.fields?.title} />
             <FieldError message={state.fields?.title} />
+          </div>
+
+          <div>
+            <span className="block text-sm font-medium">Gambar sampul <span className="font-normal text-slate-500">(opsional, dipakai di semua situs)</span></span>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              {cover ? (
+                // eslint-disable-next-line @next/next/no-img-element -- console preview of a library image
+                <img src={cover} alt="Pratinjau sampul" className="h-16 w-28 rounded border border-slate-200 object-cover" />
+              ) : (
+                <span className="rounded border border-dashed border-slate-300 px-3 py-2 text-xs text-slate-500">Kosong: memakai gambar pertama di isi berita</span>
+              )}
+              <button type="button" onClick={() => setPickCover(true)} className={secondary}>{cover ? "Ganti sampul" : "Pilih atau unggah sampul"}</button>
+              {cover && <button type="button" onClick={() => setCover("")} className="text-sm text-red-700 hover:underline">Hapus sampul</button>}
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Tidak dikirim ke AI. Saat disimpan, gambar disalin ke pustaka tiap brand.</p>
+            <MediaPicker open={pickCover} onClose={() => setPickCover(false)} title="Gambar sampul"
+              onPick={(img) => { setCover(img.url); setPickCover(false); }} />
           </div>
 
           <div>

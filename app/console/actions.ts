@@ -158,6 +158,8 @@ export interface PublishItem {
   body: Record<string, unknown>;
   categorySlug: string;
   authorName: string;
+  /** A cover from some brand's own library, or empty for "the first image of the story". */
+  coverImageUrl?: string;
 }
 
 export interface PublishResult {
@@ -188,12 +190,23 @@ function imageSources(node: unknown, out: string[] = []): string[] {
 
 async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "PUBLISHED"): Promise<PublishResult> {
   try {
-    // 1. Pull the images this story uses into this brand's own library.
+    // 1. Pull the images this story uses (and the chosen cover) into this brand's own library.
     let body: Record<string, unknown> = item.body;
-    for (const from of new Set(imageSources(body).map((s) => OWN_MEDIA.exec(s)?.[1]).filter((s): s is string => !!s && s !== item.brand))) {
-      body = (await consoleApi.importMedia(token, item.brand, { fromSlug: from, body })).body as unknown as Record<string, unknown>;
+    let chosenCover = item.coverImageUrl ?? "";
+    const origins = new Set(imageSources(body).map((s) => OWN_MEDIA.exec(s)?.[1]));
+    origins.add(OWN_MEDIA.exec(chosenCover)?.[1]);
+    for (const from of origins) {
+      if (!from || from === item.brand) continue;
+      const ownsCover = OWN_MEDIA.exec(chosenCover)?.[1] === from;
+      const copied = await consoleApi.importMedia(token, item.brand, {
+        fromSlug: from,
+        body,
+        coverImageUrl: ownsCover ? chosenCover : undefined,
+      });
+      body = copied.body as unknown as Record<string, unknown>;
+      if (ownsCover) chosenCover = copied.coverImageUrl;
     }
-    const cover = imageSources(body).find((s) => OWN_MEDIA.exec(s)?.[1] === item.brand) ?? "";
+    const cover = chosenCover || (imageSources(body).find((s) => OWN_MEDIA.exec(s)?.[1] === item.brand) ?? "");
 
     // 2. Save the article. Two stories with the same headline in one brand get -2, -3 ... after the slug.
     const payload = {
@@ -243,6 +256,7 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
     if (!Array.isArray(items) || items.length === 0 || items.length > 6) throw new Error("items");
     for (const i of items) {
       if (typeof i.brand !== "string" || typeof i.title !== "string" || typeof i.excerpt !== "string" || !parseDoc(JSON.stringify(i.body))) throw new Error("item");
+      if (i.coverImageUrl !== undefined && i.coverImageUrl !== "" && !OWN_MEDIA.test(i.coverImageUrl)) throw new Error("cover");
     }
   } catch {
     return { error: "Data tidak valid. Muat ulang halaman lalu coba lagi." };
