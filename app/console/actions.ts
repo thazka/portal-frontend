@@ -160,6 +160,8 @@ export interface PublishItem {
   authorName: string;
   /** A cover from some brand's own library, or empty for "the first image of the story". */
   coverImageUrl?: string;
+  /** Show it in the "picks" sections of the home page. */
+  featured?: boolean;
 }
 
 export interface PublishResult {
@@ -216,6 +218,7 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
       categorySlug: item.categorySlug,
       authorName: item.authorName,
       coverImageUrl: cover,
+      featured: item.featured === true,
       status,
     };
     let saved;

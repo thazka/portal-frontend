@@ -18,6 +18,9 @@ export interface Variant {
   excerpt: string;
   body: ArticleBodyData;
   warnings: string[];
+  /** The model's suggestion to show the story in this brand's picks sections. */
+  featured: boolean;
+  featuredReason?: string;
 }
 
 export interface RewriteResult {

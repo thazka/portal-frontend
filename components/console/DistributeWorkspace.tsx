@@ -31,7 +31,12 @@ interface Draft {
   authorName: string;
   body: ArticleBodyData;
   warnings: string[];
+  /** Show in the picks sections of the home page; starts as the AI's suggestion (or the editor's blanket choice). */
+  featured: boolean;
+  featuredReason: string;
 }
+
+type FeaturedMode = "ai" | "all" | "none";
 
 function FieldError({ message }: { message?: string }) {
   return message ? <p className="mt-1 text-sm text-red-700">{message}</p> : null;
@@ -53,6 +58,8 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   // Empty means "the first image of the story".
   const [cover, setCover] = useState("");
   const [pickCover, setPickCover] = useState(false);
+  // Who decides whether the story goes into the "picks" sections of each brand's home page.
+  const [featuredMode, setFeaturedMode] = useState<FeaturedMode>("ai");
 
   const bySlug = useMemo(() => new Map(brands.map((b) => [b.slug, b])), [brands]);
   const shown = brands.filter((b) => b.name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -75,7 +82,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   if (state.result !== seen) {
     setSeen(state.result);
     const next: Record<string, Draft> = {};
-    for (const v of state.result?.variants ?? []) next[v.brand] = toDraft(v, bySlug.get(v.brand)?.name ?? v.brand, state.categories?.[v.brand]?.[0]?.slug ?? "");
+    for (const v of state.result?.variants ?? []) next[v.brand] = toDraft(v, bySlug.get(v.brand)?.name ?? v.brand, state.categories?.[v.brand]?.[0]?.slug ?? "", featuredMode);
     setDrafts(next);
     setRegenError({});
   }
@@ -97,7 +104,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
       const res = await regenerateAction(source, brand);
       if (res.variant) {
         const keep = drafts[brand];
-        setDrafts((cur) => ({ ...cur, [brand]: { ...toDraft(res.variant!, bySlug.get(brand)?.name ?? brand, keep?.categorySlug ?? ""), categorySlug: keep?.categorySlug ?? "" } }));
+        setDrafts((cur) => ({ ...cur, [brand]: { ...toDraft(res.variant!, bySlug.get(brand)?.name ?? brand, keep?.categorySlug ?? "", featuredMode), categorySlug: keep?.categorySlug ?? "", featured: keep?.featured ?? false } }));
       } else {
         setRegenError((cur) => ({ ...cur, [brand]: res.error ?? "Gagal menulis ulang." }));
       }
@@ -109,9 +116,13 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   const items = JSON.stringify(
     variants.map((v) => {
       const d = drafts[v.brand];
-      return d && { brand: v.brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover };
+      return d && { brand: v.brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, featured: d.featured };
     }),
   );
+  // Categories every chosen brand has, so one choice can be applied to all cards.
+  const commonCategories = variants.length === 0
+    ? []
+    : (state.categories?.[variants[0].brand] ?? []).filter((c) => variants.every((v) => state.categories?.[v.brand]?.some((x) => x.slug === c.slug)));
   const incomplete = variants.some((v) => !drafts[v.brand]?.title.trim() || !drafts[v.brand]?.categorySlug);
   const origin = typeof window === "undefined" ? "" : window.location;
 
@@ -169,6 +180,16 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
           </div>
 
           <div>
+            <label htmlFor="featured-mode" className="block text-sm font-medium">Berita pilihan di beranda</label>
+            <select id="featured-mode" value={featuredMode} onChange={(e) => setFeaturedMode(e.target.value as FeaturedMode)} className={`${input} max-w-sm`}>
+              <option value="ai">AI yang menentukan untuk tiap brand</option>
+              <option value="all">Jadikan pilihan di semua brand</option>
+              <option value="none">Jangan jadikan pilihan</option>
+            </select>
+            <p className="mt-1 text-xs text-slate-500">Menentukan isi awal kotak “Berita pilihan” di tiap kartu hasil. Anda tetap bisa mengubahnya sebelum menyimpan.</p>
+          </div>
+
+          <div>
             <span className="block text-sm font-medium">Isi berita</span>
             <p className="mb-1 text-xs text-slate-500">
               Gambar yang disisipkan diunggah ke pustaka brand pertama yang dipilih, lalu disalin ke brand lain saat disimpan.
@@ -223,6 +244,21 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
 
           <form action={publishForm} className="space-y-5">
             <input type="hidden" name="items" value={items} />
+            {commonCategories.length > 0 && variants.length > 1 && (
+              <div className="rounded-md border border-slate-200 bg-white p-3">
+                <label htmlFor="all-cat" className="block text-sm font-medium">Kategori untuk semua brand</label>
+                <select id="all-cat" value="" className={`${input} max-w-xs`}
+                  onChange={(e) => {
+                    const slug = e.target.value;
+                    if (!slug) return;
+                    setDrafts((cur) => Object.fromEntries(Object.entries(cur).map(([k, d]) => [k, { ...d, categorySlug: slug }])));
+                  }}>
+                  <option value="">Pilih untuk menyamakan…</option>
+                  {commonCategories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                </select>
+                <p className="mt-1 text-xs text-slate-500">Hanya kategori yang dimiliki semua brand di bawah. Tiap brand tetap bisa diubah sendiri.</p>
+              </div>
+            )}
             {variants.map((v) => {
               const d = drafts[v.brand];
               const brand = bySlug.get(v.brand);
@@ -266,6 +302,16 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
                       <input id={`a-${v.brand}`} value={d.authorName} maxLength={100} onChange={(e) => patch(v.brand, { authorName: e.target.value })} className={input} />
                     </div>
                   </div>
+
+                  <label className="mt-4 flex items-start gap-2 text-sm font-medium">
+                    <input type="checkbox" checked={d.featured} onChange={(e) => patch(v.brand, { featured: e.target.checked })} className="mt-1" />
+                    <span>
+                      Berita pilihan
+                      <span className="mt-0.5 block text-xs font-normal text-slate-500">
+                        {d.featuredReason ? `Saran AI: ${d.featuredReason}` : "Tampil di bagian “Pilihan” pada beranda brand ini."}
+                      </span>
+                    </span>
+                  </label>
 
                   <details className="mt-4">
                     <summary className="cursor-pointer text-sm font-medium">Lihat isi</summary>
@@ -314,7 +360,7 @@ export function DistributeWorkspace({ brands }: { brands: ConsoleBrand[] }) {
   );
 }
 
-function toDraft(v: Variant, brandName: string, categorySlug: string): Draft {
+function toDraft(v: Variant, brandName: string, categorySlug: string, mode: FeaturedMode): Draft {
   return {
     title: v.title,
     excerpt: v.excerpt,
@@ -322,5 +368,7 @@ function toDraft(v: Variant, brandName: string, categorySlug: string): Draft {
     authorName: `Redaksi ${brandName}`,
     body: v.body,
     warnings: v.warnings ?? [],
+    featured: mode === "all" ? true : mode === "none" ? false : v.featured === true,
+    featuredReason: v.featuredReason ?? "",
   };
 }
