@@ -11,3 +11,4 @@ next-env.d.ts
 
 # Design-tool state (kept locally, not part of the project)
 .impeccable/
+.claude
