@@ -1,25 +1,31 @@
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { consoleLogoutAction } from "@/app/console/actions";
 import { AppShell } from "@/components/ui/AppShell";
 import type { NavItem } from "@/components/ui/NavLink";
 import { requireConsole } from "@/lib/console/session";
 
 const NAV: NavItem[] = [
-  { href: "/", label: "Brand", icon: "grid" },
+  { href: "/", label: "Ringkasan", icon: "grid" },
   { href: "/distribute", label: "Tulis untuk banyak brand", icon: "sparkles" },
 ];
 
+const SIDEBAR_COOKIE = "console_sidebar";
+
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
   const { user } = await requireConsole();
+  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
   return (
     <AppShell
-      tone="dark"
       title="Konsol"
       subtitle="Platform"
       homeHref="/"
       nav={NAV}
       user={{ name: user.name, email: user.email }}
       logoutAction={consoleLogoutAction}
+      sidebarCookie={SIDEBAR_COOKIE}
+      defaultCollapsed={collapsed}
+      width="max-w-[90rem]"
     >
       {children}
     </AppShell>

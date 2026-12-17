@@ -12,47 +12,31 @@ export interface NavItem {
   match?: string[];
 }
 
-export type ShellTone = "light" | "dark";
+const SIDE = { on: "bg-indigo-50 text-indigo-700", off: "text-slate-600 hover:bg-slate-100 hover:text-slate-900" };
+const STRIP = { on: "bg-indigo-600 text-white", off: "text-slate-600 hover:bg-slate-100" };
 
-const SIDE = {
-  light: {
-    on: "bg-indigo-50 text-indigo-700",
-    off: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-  },
-  dark: {
-    on: "bg-white/10 text-white",
-    off: "text-slate-400 hover:bg-white/5 hover:text-white",
-  },
-};
-
-const STRIP = {
-  light: {
-    on: "bg-indigo-600 text-white",
-    off: "text-slate-600 hover:bg-slate-100",
-  },
-  dark: {
-    on: "bg-white text-slate-900",
-    off: "text-slate-300 hover:bg-white/10",
-  },
-};
+export function isActive(item: NavItem, path: string): boolean {
+  return path === item.href || (item.match ?? []).some((p) => path === p || path.startsWith(`${p}/`));
+}
 
 /** One entry of the side menu (desktop) or of the scrolling menu strip (small screens). */
-export function NavLink({ item, tone, layout }: { item: NavItem; tone: ShellTone; layout: "side" | "strip" }) {
+export function NavLink({ item, layout }: { item: NavItem; layout: "side" | "strip" }) {
   const path = usePathname();
-  const active = path === item.href || (item.match ?? []).some((p) => path === p || path.startsWith(`${p}/`));
-  const look = (layout === "side" ? SIDE : STRIP)[tone][active ? "on" : "off"];
+  const active = isActive(item, path);
+  const look = (layout === "side" ? SIDE : STRIP)[active ? "on" : "off"];
   const shape =
     layout === "side"
-      ? "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium"
+      ? "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium group-data-[collapsed=true]/shell:justify-center group-data-[collapsed=true]/shell:px-0"
       : "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium";
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
+      title={layout === "side" ? item.label : undefined}
       className={`${shape} ${look} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500`}
     >
       <Icon name={item.icon} className="size-4.5 shrink-0" />
-      {item.label}
+      <span className={layout === "side" ? "group-data-[collapsed=true]/shell:sr-only" : undefined}>{item.label}</span>
     </Link>
   );
 }

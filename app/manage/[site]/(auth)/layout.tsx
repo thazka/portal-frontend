@@ -25,7 +25,6 @@ export default async function AuthedLayout({
 
   return (
     <AppShell
-      tone="light"
       title={brand?.name ?? site}
       subtitle="Ruang redaksi"
       homeHref={ADMIN_PATH}
