@@ -54,6 +54,10 @@ export const consoleApi = {
   rewrite: (token: string, body: RewriteRequest) =>
     api<RewriteResult>("POST", "/v1/platform/distribution/rewrite", { token, body }),
 
+  /** Which versions read too much like each other, by brand. */
+  similarity: async (token: string, variants: { brand: string; body: unknown }[]) =>
+    (await api<{ warnings: Record<string, string[]> }>("POST", "/v1/platform/distribution/similarity", { token, body: { variants } })).warnings,
+
   /** Copies the images of `body` that live in brand `from` into brand `to`'s library. */
   importMedia: (token: string, to: string, body: { fromSlug: string; body: unknown; coverImageUrl?: string }) =>
     api<{ body: ArticleBodyData; coverImageUrl: string; copied: number }>("POST", `${brandPath(to)}/admin/media/import`, {

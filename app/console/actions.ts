@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/admin/api";
 import { refreshPublic } from "@/lib/admin/revalidate";
-import { consoleApi, type RewriteResult, type Variant } from "@/lib/console/api";
+import { consoleApi, type Variant } from "@/lib/console/api";
+import { rewriteProblem, type RewritePayload } from "@/lib/console/rewrite";
 import { CONSOLE_COOKIE, assertConsoleHost, consoleCookieOptions, requireConsole } from "@/lib/console/session";
 
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "");
@@ -51,25 +52,7 @@ export async function consoleLogoutAction(): Promise<void> {
 
 // ---------------------------------------------------------------- rewrite
 
-/** What the editor typed, kept so a failed step never wipes the form and "write again" can reuse it. */
-export interface Source {
-  title: string;
-  body: Record<string, unknown>;
-  note: string;
-  sourceLabel: string;
-  sourceUrl: string;
-  brands: string[];
-}
-
-export interface RewriteState {
-  error?: string;
-  fields?: Record<string, string>;
-  values?: { title: string; note: string; sourceLabel: string; sourceUrl: string; brands: string[] };
-  source?: Source;
-  result?: RewriteResult;
-  /** Categories of every brand that got a version, for the category select of each card. */
-  categories?: Record<string, { slug: string; name: string }[]>;
-}
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseDoc(raw: string): Record<string, unknown> | null {
   try {
@@ -82,55 +65,18 @@ function parseDoc(raw: string): Record<string, unknown> | null {
   }
 }
 
-function rewriteError(e: unknown): { error: string; fields?: Record<string, string> } {
-  if (e instanceof ApiError) {
-    if (e.status === 401) redirect("/login");
-    if (e.status === 422) return { error: "Periksa kembali isian yang ditandai.", fields: e.fields };
-    if (e.status === 429) return { error: "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi." };
-    if (e.code === "ai_not_configured") return { error: "Penulisan ulang AI belum diaktifkan di server (GEMINI_API_KEY belum diisi)." };
-  }
-  console.error("rewrite failed", e);
-  return { error: "Gagal menghubungi layanan. Coba lagi sebentar." };
-}
-
-export async function rewriteAction(_prev: RewriteState, form: FormData): Promise<RewriteState> {
-  const { token } = await requireConsole();
-  const values = {
-    title: str(form.get("title")).trim(),
-    note: str(form.get("note")).trim(),
-    sourceLabel: str(form.get("sourceLabel")).trim(),
-    sourceUrl: str(form.get("sourceUrl")).trim(),
-    brands: form.getAll("brand").filter((v): v is string => typeof v === "string"),
-  };
-  const body = parseDoc(str(form.get("body")) || '{"type":"doc","content":[]}');
-  if (!body) return { values, error: "Isi artikel tidak valid. Muat ulang halaman lalu coba lagi." };
-
-  const source: Source = { ...values, body };
-  try {
-    const result = await consoleApi.rewrite(token, {
-      title: values.title,
-      body,
-      brands: values.brands,
-      note: values.note || undefined,
-      sourceLabel: values.sourceLabel || undefined,
-      sourceUrl: values.sourceUrl || undefined,
-    });
-    const categories: Record<string, { slug: string; name: string }[]> = {};
-    await Promise.all(
-      result.variants.map(async (v) => {
-        categories[v.brand] = await consoleApi.categories(token, v.brand).catch(() => []);
-      }),
-    );
-    return { values, source, result, categories };
-  } catch (e) {
-    return { values, source, ...rewriteError(e) };
-  }
-}
-
 /** Writes one brand's version again (the editor did not like it). */
-export async function regenerateAction(source: Source, brand: string): Promise<{ variant?: Variant; error?: string }> {
+export async function regenerateAction(
+  source: Omit<RewritePayload, "brands">,
+  brand: string,
+): Promise<{ variant?: Variant; categories?: { slug: string; name: string }[]; error?: string }> {
   const { token } = await requireConsole();
-  if (typeof brand !== "string" || !source || typeof source.title !== "string" || !parseDoc(JSON.stringify(source.body))) {
+  // Arguments of a server action come from the browser: check their shape, not just their TypeScript type.
+  const optional = [source?.note, source?.sourceLabel, source?.sourceUrl];
+  if (
+    typeof brand !== "string" || !SLUG.test(brand) || typeof source?.title !== "string" ||
+    optional.some((v) => v !== undefined && typeof v !== "string") || !parseDoc(JSON.stringify(source.body) ?? "")
+  ) {
     return { error: "Permintaan tidak valid." };
   }
   try {
@@ -142,10 +88,29 @@ export async function regenerateAction(source: Source, brand: string): Promise<{
       sourceLabel: source.sourceLabel || undefined,
       sourceUrl: source.sourceUrl || undefined,
     });
-    if (res.variants[0]) return { variant: res.variants[0] };
+    if (res.variants[0]) return { variant: res.variants[0], categories: await consoleApi.categories(token, brand).catch(() => []) };
     return { error: res.failures[0]?.message ?? "Gagal menulis ulang." };
   } catch (e) {
-    return { error: rewriteError(e).error };
+    if (e instanceof ApiError && e.status === 401) redirect("/login");
+    return { error: rewriteProblem(e).error };
+  }
+}
+
+/** Compares the versions written so far with each other; null when the check could not run. */
+export async function similarityAction(variants: { brand: string; body: unknown }[]): Promise<Record<string, string[]> | null> {
+  const { token } = await requireConsole();
+  if (
+    !Array.isArray(variants) || variants.length > 6 ||
+    variants.some((v) => typeof v?.brand !== "string" || !SLUG.test(v.brand) || !parseDoc(JSON.stringify(v.body) ?? ""))
+  ) {
+    return null;
+  }
+  try {
+    return await consoleApi.similarity(token, variants);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect("/login");
+    console.error("similarity check failed", e);
+    return null;
   }
 }
 
@@ -257,8 +222,10 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
   try {
     items = JSON.parse(str(form.get("items")));
     if (!Array.isArray(items) || items.length === 0 || items.length > 6) throw new Error("items");
+    if (new Set(items.map((i) => i?.brand)).size !== items.length) throw new Error("duplicate brand");
     for (const i of items) {
-      if (typeof i.brand !== "string" || typeof i.title !== "string" || typeof i.excerpt !== "string" || !parseDoc(JSON.stringify(i.body))) throw new Error("item");
+      const texts = [i?.brand, i?.title, i?.excerpt, i?.categorySlug, i?.authorName];
+      if (texts.some((v) => typeof v !== "string") || !parseDoc(JSON.stringify(i.body) ?? "")) throw new Error("item");
       if (i.coverImageUrl !== undefined && i.coverImageUrl !== "" && !OWN_MEDIA.test(i.coverImageUrl)) throw new Error("cover");
     }
   } catch {
