@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/base/AdSlot";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import { CategoryBadge, DateMeta, MediaRow } from "@/components/base/cards";
 import { ArticleCover } from "@/components/base/ArticleCover";
@@ -37,6 +38,7 @@ export function ArticlePage({ brand, article, related }: ArticleProps) {
         <ArticleCover src={article.coverImageUrl} seed={article.slug} art="c" alt={article.title} sizes="(min-width: 1024px) 760px, 100vw" radius="" />
 
         <ArticleBody body={article.body} className="mt-8 max-w-[70ch]" />
+        <AdSlot size="leaderboard" className="mt-10" />
       </article>
 
       {related.length > 0 && (

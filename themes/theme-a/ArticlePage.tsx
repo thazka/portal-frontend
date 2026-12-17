@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/base/AdSlot";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import { CategoryBadge, DateMeta, StackCard } from "@/components/base/cards";
 import { ArticleCover } from "@/components/base/ArticleCover";
@@ -33,12 +34,13 @@ export function ArticlePage({ brand, article, related }: ArticleProps) {
             <DateMeta iso={article.publishedAt} />
             <span>{readingMinutes(article.body)} menit baca</span>
           </p>
-          <ShareLinks url={url} title={article.title} className="flex gap-2" linkClassName="block rounded-md border border-wn-line px-3 py-1.5 text-xs font-semibold hover:border-wn-red hover:bg-wn-red hover:text-white" />
+          <ShareLinks url={url} title={article.title} className="flex gap-2" linkClassName="block rounded-sm border border-wn-line px-3 py-1.5 text-xs font-semibold hover:border-wn-red hover:bg-wn-red hover:text-white" />
         </div>
 
-        <ArticleCover src={article.coverImageUrl} seed={article.slug} art="a" alt={article.title} sizes="(min-width: 768px) 768px, 100vw" radius="rounded-md" />
+        <ArticleCover src={article.coverImageUrl} seed={article.slug} art="a" alt={article.title} sizes="(min-width: 768px) 768px, 100vw" radius="rounded-sm" />
 
         <ArticleBody body={article.body} className="mt-8" />
+        <AdSlot size="leaderboard" className="mt-10" />
       </article>
 
       {related.length > 0 && (

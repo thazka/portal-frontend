@@ -1,12 +1,16 @@
 import { Roboto } from "next/font/google";
 import Link from "next/link";
+import { BrandLogo } from "@/components/base/BrandLogo";
+import { CategoryNav } from "@/components/base/CategoryNav";
+import { brandKey } from "@/lib/brandKey";
+import { formatDate } from "@/lib/format";
 import type { LayoutProps } from "../types";
 
 const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700", "900"], variable: "--font-roboto", display: "swap" });
 
 export function SiteLayout({ brand, categories, latest, children }: LayoutProps) {
   return (
-    <div className={`theme-c ${roboto.variable} min-h-screen bg-white font-cs text-cs-ink`}>
+    <div data-brand={brandKey(brand.primaryHost)} className={`theme-c ${roboto.variable} min-h-screen bg-white font-cs text-cs-ink`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-cs-yellow focus:px-3 focus:py-2 focus:font-bold"
@@ -14,41 +18,23 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
         Lewati ke konten
       </a>
 
-      {latest[0] && (
-        <div className="bg-cs-line text-xs">
-          <p className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2">
-            <span className="shrink-0 font-bold">Breaking News</span>
-            <Link href={`/berita/${latest[0].slug}`} className="truncate hover:underline">
-              {latest[0].title}
-            </Link>
-          </p>
-        </div>
-      )}
-
-      <header className="bg-cs-navy text-white">
-        <div className="mx-auto flex max-w-7xl items-center px-4 py-4">
-          <Link href="/" className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-3xl">
-            <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-md bg-cs-yellow text-lg font-black text-black">
-              {brand.name.charAt(0)}
-            </span>
-            {brand.name}
+      <header>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+          <Link href="/">
+            <BrandLogo host={brand.primaryHost} name={brand.name} />
           </Link>
+          <p className="hidden text-sm tabular-nums text-cs-mute sm:block">{formatDate(new Date().toISOString())}</p>
+        </div>
+        <div className="bg-cs-navy text-white">
+          <CategoryNav
+            categories={categories}
+            className="mx-auto max-w-7xl px-4 text-sm font-medium"
+            linkClassName="py-2.5 transition-colors"
+            activeClassName="border-cs-yellow font-bold"
+            idleClassName="border-transparent hover:border-white/50"
+          />
         </div>
       </header>
-      <nav aria-label="Kategori" className="bg-cs-tint">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <p className="hidden shrink-0 text-sm font-bold sm:block">Kategori</p>
-          <ul className="scroll-strip flex gap-1.5 overflow-x-auto text-sm font-medium">
-            {categories.map((c) => (
-              <li key={c.id}>
-                <Link href={`/kategori/${c.slug}`} className="block whitespace-nowrap bg-cs-navy px-3 py-1.5 text-white hover:bg-cs-navydk">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
 
       <main id="main" className="mx-auto max-w-7xl px-4 py-8">
         {children}

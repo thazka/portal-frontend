@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { badgeBg, badgeText } from "@/lib/badge";
 import { Cover, type ArtStyle } from "@/components/base/Cover";
 import { Time } from "@/components/base/Time";
 import type { ArticleSummary } from "@/types/api.types";
@@ -24,11 +23,11 @@ export function DateMeta({ iso, className = "" }: { iso: string; className?: str
 
 type BadgeVariant = "color" | "yellow" | "text";
 
-export function CategoryBadge({ slug, name, variant = "color", className = "" }: { slug: string; name: string; variant?: BadgeVariant; className?: string }) {
+export function CategoryBadge({ name, variant = "color", className = "" }: { slug: string; name: string; variant?: BadgeVariant; className?: string }) {
   if (variant === "text") {
-    return <span className={`text-xs font-bold uppercase tracking-wide ${badgeText(slug)} ${className}`}>{name}</span>;
+    return <span className={`text-xs font-bold uppercase tracking-wide text-(--accent) ${className}`}>{name}</span>;
   }
-  const look = variant === "yellow" ? "bg-[#ffd60a] text-black" : `${badgeBg(slug)} text-white`;
+  const look = variant === "yellow" ? "bg-cs-yellow text-black" : "bg-(--accent) text-white";
   return <span className={`inline-block rounded-sm px-2 py-0.5 text-[0.6875rem] font-semibold leading-5 ${look} ${className}`}>{name}</span>;
 }
 
@@ -52,7 +51,7 @@ export function OverlayCard({
   priority,
   ratio = "aspect-16/10",
   titleClass = "text-lg font-bold leading-snug",
-  radius = "rounded-md",
+  radius = "rounded-sm",
   showDate = true,
 }: CardBase & { ratio?: string; titleClass?: string; radius?: string; showDate?: boolean }) {
   return (
@@ -82,7 +81,7 @@ export function MediaRow({
   badge,
   showDate = true,
   dateClass = "text-xs text-neutral-500",
-  radius = "rounded-md",
+  radius = "rounded-sm",
 }: CardBase & { thumb?: string; titleClass?: string; excerpt?: boolean; showDate?: boolean; dateClass?: string; radius?: string }) {
   return (
     <article>
@@ -115,7 +114,7 @@ export function StackCard({
   ratio = "aspect-3/2",
   titleClass = "text-base font-bold leading-snug",
   dateClass = "text-xs text-neutral-500",
-  radius = "rounded-md",
+  radius = "rounded-sm",
   priority,
 }: CardBase & { ratio?: string; titleClass?: string; dateClass?: string; radius?: string }) {
   return (
