@@ -8,6 +8,7 @@ import type { RewriteEvent, RewritePayload, RewriteProblem } from "@/lib/console
 import type { ArticleBodyData } from "@/types/api.types";
 import { ComposeStep } from "./distribute/ComposeStep";
 import { PublishStep } from "./distribute/PublishStep";
+import type { Schedule } from "./distribute/SchedulePanel";
 import { ReviewStep, type Failure } from "./distribute/ReviewStep";
 import { Stepper } from "./distribute/Stepper";
 import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type PositionMode, type Saved, type Step } from "./distribute/model";
@@ -47,6 +48,8 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
   const [saved, setSaved] = useState<Record<string, Saved>>({});
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState("");
+  // Kept here so a retry after a partial failure shows the same times.
+  const [schedule, setSchedule] = useState<Schedule>({ start: "", spacing: 0 });
   const [regenerating, setRegenerating] = useState<string | null>(null);
   const [regenError, setRegenError] = useState<Record<string, string>>({});
 
@@ -60,7 +63,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
     setSeenResults(results);
     setSaved((cur) => ({
       ...cur,
-      ...Object.fromEntries(results.flatMap((r) => (r.ok && r.id ? [[r.brand, { id: r.id, status: r.status ?? "DRAFT" }]] : []))),
+      ...Object.fromEntries(results.flatMap((r) => (r.ok && r.id ? [[r.brand, { id: r.id, status: r.status ?? "DRAFT", publishedAt: r.publishedAt }]] : []))),
     }));
     setSaveErrors(Object.fromEntries(results.filter((r) => !r.ok).map((r) => [r.brand, r.message ?? "Gagal menyimpan."])));
     setStep("publish");
@@ -163,6 +166,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       setSaved({});
       setSaveErrors({});
       setRegenError({});
+      setSchedule({ start: "", spacing: 0 });
       setSelected(payload.brands[0]);
       setStep("review");
       setStarting(false);
@@ -228,13 +232,13 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
     }
   }
 
-  function save(status: "DRAFT" | "PUBLISHED") {
+  function save(status: "DRAFT" | "PUBLISHED", times?: Record<string, string>) {
     // Versions already stored are left out, so trying again after a partial failure cannot duplicate them.
     const items = order
       .filter((brand) => drafts[brand] && !saved[brand])
       .map((brand) => {
         const d = drafts[brand];
-        return { brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position) };
+        return { brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position), publishedAt: times?.[brand] };
       });
     if (items.length === 0 || publishing) return;
     const data = new FormData();
@@ -289,6 +293,8 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
           publishing={publishing}
           publishError={publish.error}
           onPublish={save}
+          schedule={schedule}
+          onSchedule={setSchedule}
         />
       )}
 

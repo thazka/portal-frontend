@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import { buttonClass, cardClass, fieldClass, labelClass } from "@/components/ui/styles";
 import { Badge, Notice } from "@/components/ui/ui";
 import type { ArticleBodyData } from "@/types/api.types";
 import { missing, type Category, type DistributeBrand, type Draft, type Saved } from "./model";
 import { PositionField } from "@/components/base/PositionField";
+import { SchedulePanel, type Schedule } from "./SchedulePanel";
 
 export interface Failure {
   brand: string;
@@ -32,6 +34,8 @@ export function ReviewStep({
   publishing,
   publishError,
   onPublish,
+  schedule,
+  onSchedule,
 }: {
   brands: Map<string, DistributeBrand>;
   /** Brands that were asked for, in the order they were chosen. */
@@ -52,8 +56,12 @@ export function ReviewStep({
   original: { title: string; body: ArticleBodyData } | null;
   publishing: boolean;
   publishError?: string;
-  onPublish: (status: "DRAFT" | "PUBLISHED") => void;
+  onPublish: (status: "DRAFT" | "PUBLISHED", times?: Record<string, string>) => void;
+  schedule: Schedule;
+  onSchedule: (next: Schedule) => void;
 }) {
+  // Open again after a failed attempt, so the chosen time is still in view.
+  const [scheduling, setScheduling] = useState(schedule.start !== "");
   const nameOf = (slug: string) => brands.get(slug)?.name ?? slug;
   const open = order.filter((slug) => drafts[slug] && !saved[slug]);
   const blocked = open.filter((slug) => missing(drafts[slug]));
@@ -201,6 +209,10 @@ export function ReviewStep({
 
       <div className="sticky bottom-3 z-10 mt-4 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
         {publishError && <Notice tone="danger" className="mb-3">{publishError}</Notice>}
+        {scheduling && (
+          <SchedulePanel value={schedule} onChange={onSchedule} order={order} open={open} nameOf={nameOf}
+            disabled={disabled} onConfirm={(times) => onPublish("PUBLISHED", times)} />
+        )}
         <div className="flex flex-wrap items-center justify-end gap-3">
           <p role="status" className="mr-auto text-sm text-slate-600">
             {busy
@@ -214,6 +226,10 @@ export function ReviewStep({
           )}
           <button type="button" onClick={() => onPublish("DRAFT")} disabled={disabled} className={buttonClass("secondary")}>
             {publishing ? "Menyimpan…" : "Simpan sebagai draf"}
+          </button>
+          <button type="button" onClick={() => setScheduling((s) => !s)} disabled={disabled} aria-expanded={scheduling}
+            aria-controls="schedule-panel" className={buttonClass("secondary")}>
+            {scheduling ? "Tutup jadwal" : "Jadwalkan"}
           </button>
           <button
             type="button"

@@ -37,6 +37,7 @@ export interface Draft {
 export interface Saved {
   id: string;
   status: string;
+  publishedAt?: string;
 }
 
 export function toDraft(v: Variant, brandName: string, categories: Category[], mode: PositionMode): Draft {

@@ -1,5 +1,6 @@
 import { buttonClass, cardClass, linkClass } from "@/components/ui/styles";
 import { Badge } from "@/components/ui/ui";
+import { formatSchedule } from "@/lib/console/schedule";
 import type { DistributeBrand, Draft, Saved } from "./model";
 
 /** Step 3: what happened to each version, with a way back to the ones that failed. */
@@ -39,7 +40,11 @@ export function PublishStep({
               </div>
               {stored ? (
                 <>
-                  <Badge tone={stored.status === "PUBLISHED" ? "success" : "neutral"}>{stored.status === "PUBLISHED" ? "Terbit" : "Draf"}</Badge>
+                  {stored.publishedAt ? (
+                    <Badge tone="info">Terjadwal {formatSchedule(stored.publishedAt)}</Badge>
+                  ) : (
+                    <Badge tone={stored.status === "PUBLISHED" ? "success" : "neutral"}>{stored.status === "PUBLISHED" ? "Terbit" : "Draf"}</Badge>
+                  )}
                   {brand?.origin && (
                     <a className={`${linkClass} text-sm`} href={`${brand.origin}/admin/articles/${encodeURIComponent(stored.id)}`} target="_blank" rel="noopener noreferrer">
                       Buka di admin

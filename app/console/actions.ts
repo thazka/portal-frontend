@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/admin/api";
 import { refreshPublic } from "@/lib/admin/revalidate";
+import { scheduleProblem } from "@/lib/console/schedule";
 import { consoleApi, type Variant } from "@/lib/console/api";
 import { rewriteProblem, type RewritePayload } from "@/lib/console/rewrite";
 import { CONSOLE_COOKIE, assertConsoleHost, consoleCookieOptions, requireConsole } from "@/lib/console/session";
@@ -129,6 +130,8 @@ export interface PublishItem {
   featured?: boolean;
   /** Put it in the lead spot of the home page. */
   headline?: boolean;
+  /** When it goes live (ISO, UTC). Without it a published story goes live at once. */
+  publishedAt?: string;
 }
 
 export interface PublishResult {
@@ -136,6 +139,8 @@ export interface PublishResult {
   ok: boolean;
   id?: string;
   status?: string;
+  /** Set when the story was scheduled. */
+  publishedAt?: string;
   message?: string;
 }
 
@@ -188,6 +193,7 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
       featured: item.featured === true,
       headline: item.headline === true,
       status,
+      publishedAt: item.publishedAt,
     };
     let saved;
     for (let attempt = 1; ; attempt++) {
@@ -199,7 +205,7 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
       }
     }
     if (status === "PUBLISHED") refreshPublic(item.brand, [saved.slug], [saved.categorySlug]);
-    return { brand: item.brand, ok: true, id: saved.id, status };
+    return { brand: item.brand, ok: true, id: saved.id, status, publishedAt: item.publishedAt };
   } catch (e) {
     if (e instanceof ApiError) {
       if (e.status === 401) redirect("/login");
@@ -235,6 +241,12 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
     return { error: "Data tidak valid. Muat ulang halaman lalu coba lagi." };
   }
   const status = str(form.get("status")) === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+  // All times are checked before anything is stored: a schedule that has passed must not publish at once.
+  for (const item of items) {
+    if (item.publishedAt === undefined) continue;
+    const problem = status === "PUBLISHED" ? scheduleProblem(item.publishedAt, Date.now()) : "Draf tidak bisa dijadwalkan.";
+    if (problem) return { error: problem };
+  }
 
   // Only brands the platform really has: the slug comes from the browser.
   let known: Set<string>;
