@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/base/JsonLd";
 import { getArticle, getArticles, getBrand } from "@/lib/api";
-import { DESCRIPTION_MAX, articleJsonLd, clip, seoTitle } from "@/lib/seo";
+import { DESCRIPTION_MAX, articleJsonLd, articleSummary, breadcrumbJsonLd, clip, openGraphBase, seoTitle } from "@/lib/seo";
 import { getTheme } from "@/themes";
 
 export const revalidate = 60;
@@ -21,13 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
 
   const brand = await getBrand(site);
-  const description = clip(article.excerpt, DESCRIPTION_MAX);
+  if (!brand) return {};
+  const description = clip(articleSummary(article), DESCRIPTION_MAX);
 
   return {
-    title: { absolute: seoTitle(article.title, brand?.name ?? "") },
+    title: { absolute: seoTitle(article.title, brand.name) },
     description,
     alternates: { canonical: `/berita/${article.slug}` },
     openGraph: {
+      ...openGraphBase(brand),
       type: "article",
       title: article.title,
       description,
@@ -58,6 +60,7 @@ export default async function ArticleRoute({ params }: Props) {
   return (
     <>
       <JsonLd data={articleJsonLd(brand, article)} />
+      <JsonLd data={breadcrumbJsonLd(brand, article)} />
       <Article brand={brand} article={article} related={related} />
     </>
   );

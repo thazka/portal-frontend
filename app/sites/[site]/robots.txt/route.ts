@@ -17,6 +17,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sit
   const brand = await getBrand(site);
   if (!brand) return new Response("Not found", { status: 404 });
 
-  const body = `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteOrigin(brand)}/sitemap.xml\n`;
+  const body = `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${siteOrigin(brand)}/sitemap.xml\nSitemap: ${siteOrigin(brand)}/news-sitemap.xml\n`;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

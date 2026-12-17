@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getArticles, getBrand, getCategories } from "@/lib/api";
+import { openGraphBase } from "@/lib/seo";
 import { getTheme } from "@/themes";
 
 export const revalidate = 60;
@@ -15,13 +16,19 @@ type Props = { params: Promise<{ site: string; category: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { site, category: slug } = await params;
-  const category = (await getCategories(site)).find((c) => c.slug === slug);
-  if (!category) return {};
+  const [brand, categories] = await Promise.all([getBrand(site), getCategories(site)]);
+  const category = categories.find((c) => c.slug === slug);
+  if (!brand || !category) return {};
+
+  const title = `Berita ${category.name} Terkini`;
+  const description = `Berita ${category.name.toLowerCase()} terbaru hari ini di ${brand.name}: kabar, fakta, dan perkembangan terkini.`;
+  const url = `/kategori/${category.slug}`;
 
   return {
-    title: category.name,
-    description: `Kumpulan berita kategori ${category.name}.`,
-    alternates: { canonical: `/kategori/${category.slug}` },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...openGraphBase(brand), type: "website", title, description, url },
   };
 }
 

@@ -1,4 +1,4 @@
-import type { Article, ArticlePage, Brand, Category } from "@/types/api.types";
+import type { Article, ArticlePage, ArticleSummary, Brand, Category } from "@/types/api.types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8080";
 const REVALIDATE_SECONDS = 60;
@@ -54,6 +54,19 @@ export async function getArticles(
 
   const res = await get<ArticlePage>(`${brandPath(site)}/articles${qs ? `?${qs}` : ""}`, cacheTags);
   return res ?? { items: [], total: 0, page: 1, limit: opts.limit ?? 12 };
+}
+
+/** Every published article, newest first, read in pages of the API's maximum size. For sitemaps. */
+export async function getAllArticles(site: string): Promise<ArticleSummary[]> {
+  const limit = 100;
+  const all: ArticleSummary[] = [];
+  // 490 pages keeps the sitemap under the 50,000 URL limit, with room for the home and category pages.
+  for (let page = 1; page <= 490; page++) {
+    const res = await getArticles(site, { page, limit });
+    all.push(...res.items);
+    if (res.items.length < limit || all.length >= res.total) break;
+  }
+  return all;
 }
 
 export function getArticle(site: string, slug: string): Promise<Article | null> {

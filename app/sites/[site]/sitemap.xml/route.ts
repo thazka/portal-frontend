@@ -1,8 +1,8 @@
-import { getArticles, getBrand, getCategories } from "@/lib/api";
+import { getAllArticles, getBrand, getCategories } from "@/lib/api";
 import { siteOrigin, xmlEscape } from "@/lib/seo";
 
 // Per-brand sitemap, served at /sitemap.xml of each domain (proxy.ts rewrites it to this route).
-// Demo limit: the latest 100 articles. Split into a sitemap index before a brand passes ~50k URLs.
+// Every published article is listed. Split into a sitemap index before a brand passes ~50k URLs.
 
 export const revalidate = 300;
 
@@ -20,13 +20,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sit
   const brand = await getBrand(site);
   if (!brand) return new Response("Not found", { status: 404 });
 
-  const [categories, articles] = await Promise.all([getCategories(site), getArticles(site, { limit: 100 })]);
+  const [categories, articles] = await Promise.all([getCategories(site), getAllArticles(site)]);
   const origin = siteOrigin(brand);
 
   const entries: { loc: string; lastmod?: string }[] = [
-    { loc: `${origin}/`, lastmod: articles.items[0]?.updatedAt },
+    { loc: `${origin}/`, lastmod: articles[0]?.updatedAt },
     ...categories.map((c) => ({ loc: `${origin}/kategori/${c.slug}` })),
-    ...articles.items.map((a) => ({ loc: `${origin}/berita/${a.slug}`, lastmod: a.updatedAt })),
+    ...articles.map((a) => ({ loc: `${origin}/berita/${a.slug}`, lastmod: a.updatedAt })),
   ];
 
   const xml =

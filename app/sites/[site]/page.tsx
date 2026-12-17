@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/base/JsonLd";
 import { getArticles, getBrand, getCategories } from "@/lib/api";
-import { websiteJsonLd } from "@/lib/seo";
+import { brandDescription, openGraphBase, websiteJsonLd, TITLE_MAX, clip } from "@/lib/seo";
 import { getTheme } from "@/themes";
 
 export const revalidate = 60;
@@ -15,8 +15,21 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ site: string }> };
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: { canonical: "/" } };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { site } = await params;
+  const brand = await getBrand(site);
+  if (!brand) return {};
+
+  // The brand name leads so it survives when a long tagline gets cut off.
+  const title = clip(`${brand.name} - ${brand.tagline.trim() || "Berita Terkini Hari Ini"}`, TITLE_MAX);
+  const description = brandDescription(brand, await getCategories(site));
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { ...openGraphBase(brand), type: "website", title, description, url: "/" },
+  };
 }
 
 export default async function HomeRoute({ params }: Props) {
@@ -34,7 +47,7 @@ export default async function HomeRoute({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={websiteJsonLd(brand)} />
+      <JsonLd data={websiteJsonLd(brand, categories)} />
       <Home brand={brand} categories={categories} articles={articles.items} picks={picks.items} />
     </>
   );
