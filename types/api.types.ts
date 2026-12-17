@@ -56,6 +56,8 @@ export interface ArticleSummary {
   authorName: string;
   /** Marked by an editor as a pick for the home page. */
   featured: boolean;
+  /** In the lead spot of the home page. */
+  headline: boolean;
   publishedAt: string;
   updatedAt: string;
 }

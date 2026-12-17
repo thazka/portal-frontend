@@ -127,6 +127,8 @@ export interface PublishItem {
   coverImageUrl?: string;
   /** Show it in the "picks" sections of the home page. */
   featured?: boolean;
+  /** Put it in the lead spot of the home page. */
+  headline?: boolean;
 }
 
 export interface PublishResult {
@@ -184,6 +186,7 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
       authorName: item.authorName,
       coverImageUrl: cover,
       featured: item.featured === true,
+      headline: item.headline === true,
       status,
     };
     let saved;

@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { publishAction, regenerateAction, similarityAction, type PublishState } from "@/app/console/actions";
+import { positionFlags } from "@/lib/position";
 import { readLines } from "@/lib/console/ndjson";
 import type { RewriteEvent, RewritePayload, RewriteProblem } from "@/lib/console/rewrite";
 import type { ArticleBodyData } from "@/types/api.types";
@@ -9,7 +10,7 @@ import { ComposeStep } from "./distribute/ComposeStep";
 import { PublishStep } from "./distribute/PublishStep";
 import { ReviewStep, type Failure } from "./distribute/ReviewStep";
 import { Stepper } from "./distribute/Stepper";
-import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type FeaturedMode, type Saved, type Step } from "./distribute/model";
+import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type PositionMode, type Saved, type Step } from "./distribute/model";
 
 /** Write once, review each brand's version, then save. "Write another" starts from a clean slate. */
 export function DistributeWorkspace({ brands }: { brands: DistributeBrand[] }) {
@@ -25,7 +26,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
   const [chosen, setChosen] = useState<string[]>([]);
   // One cover for every site; saving copies it into each brand's library. Empty means "first image of the story".
   const [cover, setCover] = useState("");
-  const [featuredMode, setFeaturedMode] = useState<FeaturedMode>("ai");
+  const [positionMode, setPositionMode] = useState<PositionMode>("ai");
 
   // The run in progress: what was sent, who is still being written, and why it could not start.
   const [source, setSource] = useState<RewritePayload | null>(null);
@@ -174,7 +175,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       await readLines<RewriteEvent>(res.body, (event) => {
         if (event.type === "variant") {
           const { variant, categories } = event;
-          setDrafts((cur) => ({ ...cur, [variant.brand]: toDraft(variant, nameOf(variant.brand), categories, featuredMode) }));
+          setDrafts((cur) => ({ ...cur, [variant.brand]: toDraft(variant, nameOf(variant.brand), categories, positionMode) }));
           setBodies((cur) => ({ ...cur, [variant.brand]: variant.body }));
           arrived(variant.brand);
           // Open the first one that is ready, unless the editor already chose what to look at.
@@ -214,9 +215,9 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       }
       setDrafts((cur) => {
         const before = cur[brand];
-        const next = toDraft(variant, nameOf(brand), before?.categories ?? res.categories ?? [], featuredMode);
+        const next = toDraft(variant, nameOf(brand), before?.categories ?? res.categories ?? [], positionMode);
         // What the editor already decided stays.
-        return { ...cur, [brand]: before ? { ...next, categorySlug: before.categorySlug, authorName: before.authorName, featured: before.featured } : next };
+        return { ...cur, [brand]: before ? { ...next, categorySlug: before.categorySlug, authorName: before.authorName, position: before.position } : next };
       });
       setBodies((cur) => ({ ...cur, [brand]: variant.body }));
       setFailures((cur) => cur.filter((f) => f.brand !== brand));
@@ -233,7 +234,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       .filter((brand) => drafts[brand] && !saved[brand])
       .map((brand) => {
         const d = drafts[brand];
-        return { brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, featured: d.featured };
+        return { brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position) };
       });
     if (items.length === 0 || publishing) return;
     const data = new FormData();
@@ -257,8 +258,8 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
         onTitle={setTitle}
         cover={cover}
         onCover={setCover}
-        featuredMode={featuredMode}
-        onFeaturedMode={setFeaturedMode}
+        positionMode={positionMode}
+        onPositionMode={setPositionMode}
         problem={problem}
         pending={starting || writing.length > 0}
         busy={publishing || regenerating !== null}

@@ -9,6 +9,8 @@ import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "@/co
 import { Notice, Panel } from "@/components/ui/ui";
 import type { AdminArticle } from "@/types/admin.types";
 import type { Category } from "@/types/api.types";
+import { PositionField } from "@/components/base/PositionField";
+import { positionOf, type Position } from "@/lib/position";
 
 const initial: FormState = {};
 
@@ -112,18 +114,7 @@ export function ArticleForm({
               </div>
             )}
 
-            <div>
-              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50 has-checked:border-indigo-300 has-checked:bg-indigo-50/60">
-                <input type="checkbox" name="featured" value="on" className="mt-0.5 size-4 accent-indigo-600"
-                  defaultChecked={v ? v.featured === "on" : (article?.featured ?? false)} />
-                <span className="text-sm font-medium text-slate-900">
-                  Jadikan berita pilihan
-                  <span className="mt-0.5 block text-xs font-normal leading-5 text-slate-500">
-                    Tampil di bagian “Pilihan” pada beranda. Tanpa tanda ini, bagian itu diisi berita terbaru yang belum tampil di tempat lain.
-                  </span>
-                </span>
-              </label>
-            </div>
+            <PositionField name="position" defaultValue={v ? (v.position as Position) : positionOf(article ?? {})} />
 
             <div className="flex items-center gap-2 pt-1">
               <button type="submit" disabled={pending} className={`${buttonClass("primary")} flex-1`}>

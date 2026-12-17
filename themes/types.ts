@@ -19,6 +19,8 @@ export interface HomeProps {
   articles: ArticleSummary[];
   /** Articles an editor marked as picks, newest first (may be empty). */
   picks: ArticleSummary[];
+  /** The story an editor put in the lead spot; without one the newest leads. */
+  headline?: ArticleSummary;
 }
 
 export interface CategoryProps {

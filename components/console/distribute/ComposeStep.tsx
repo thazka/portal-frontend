@@ -7,8 +7,9 @@ import { RichEditor } from "@/components/admin/RichEditor";
 import { buttonClass, cardClass, errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/styles";
 import { Notice } from "@/components/ui/ui";
 import type { RewriteProblem } from "@/lib/console/rewrite";
+import { POSITIONS } from "@/lib/position";
 import { BrandPicker } from "./BrandPicker";
-import type { DistributeBrand, FeaturedMode } from "./model";
+import type { DistributeBrand, PositionMode } from "./model";
 
 /**
  * Step 1: the story on the left, the settings and the main button in a side panel that stays in view.
@@ -23,8 +24,8 @@ export function ComposeStep({
   onTitle,
   cover,
   onCover,
-  featuredMode,
-  onFeaturedMode,
+  positionMode,
+  onPositionMode,
   problem,
   pending,
   busy,
@@ -38,8 +39,8 @@ export function ComposeStep({
   onTitle: (value: string) => void;
   cover: string;
   onCover: (url: string) => void;
-  featuredMode: FeaturedMode;
-  onFeaturedMode: (mode: FeaturedMode) => void;
+  positionMode: PositionMode;
+  onPositionMode: (mode: PositionMode) => void;
   problem: RewriteProblem | null;
   pending: boolean;
   /** Something else is writing or saving: a new run has to wait. */
@@ -136,12 +137,14 @@ export function ComposeStep({
               </div>
 
               <div>
-                <label htmlFor="featured-mode" className={labelClass}>Berita pilihan di beranda</label>
-                <select id="featured-mode" value={featuredMode} onChange={(e) => onFeaturedMode(e.target.value as FeaturedMode)} className={fieldClass}>
-                  <option value="ai">AI yang menentukan</option>
-                  <option value="all">Ya, di semua brand</option>
-                  <option value="none">Tidak</option>
+                <label htmlFor="position-mode" className={labelClass}>Posisi di beranda</label>
+                <select id="position-mode" value={positionMode} onChange={(e) => onPositionMode(e.target.value as PositionMode)} className={fieldClass}>
+                  <option value="ai">AI memilih: pilihan atau biasa</option>
+                  {POSITIONS.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label} di semua brand</option>
+                  ))}
                 </select>
+                <p className="mt-1.5 text-xs text-slate-500">Bisa diubah per brand di langkah Periksa.</p>
               </div>
 
               <div>

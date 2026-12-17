@@ -37,10 +37,11 @@ export default async function HomeRoute({ params }: Props) {
   const brand = await getBrand(site);
   if (!brand) notFound();
 
-  const [articles, picks, categories] = await Promise.all([
+  const [articles, picks, lead, categories] = await Promise.all([
     // Every story shows once on the home page, so the sections together need about 30 distinct articles.
     getArticles(site, { limit: 40 }),
     getArticles(site, { featured: true, limit: 12 }),
+    getArticles(site, { headline: true, limit: 1 }),
     getCategories(site),
   ]);
   const { Home } = getTheme(brand.themeId);
@@ -48,7 +49,7 @@ export default async function HomeRoute({ params }: Props) {
   return (
     <>
       <JsonLd data={websiteJsonLd(brand, categories)} />
-      <Home brand={brand} categories={categories} articles={articles.items} picks={picks.items} />
+      <Home brand={brand} categories={categories} articles={articles.items} picks={picks.items} headline={lead.items[0]} />
     </>
   );
 }

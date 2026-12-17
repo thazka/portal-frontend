@@ -1,4 +1,5 @@
 import type { Variant } from "@/lib/console/api";
+import type { Position } from "@/lib/position";
 import type { ArticleBodyData } from "@/types/api.types";
 
 export const MAX_BRANDS = 6;
@@ -12,7 +13,8 @@ export interface DistributeBrand {
 }
 
 export type Step = "compose" | "review" | "publish";
-export type FeaturedMode = "ai" | "all" | "none";
+/** What every new version starts with; "ai" follows the model's suggestion for picks. */
+export type PositionMode = "ai" | Position;
 export interface Category {
   slug: string;
   name: string;
@@ -26,8 +28,7 @@ export interface Draft {
   authorName: string;
   body: ArticleBodyData;
   warnings: string[];
-  /** Show in the picks sections of the home page. */
-  featured: boolean;
+  position: Position;
   featuredReason: string;
   categories: Category[];
 }
@@ -38,7 +39,7 @@ export interface Saved {
   status: string;
 }
 
-export function toDraft(v: Variant, brandName: string, categories: Category[], mode: FeaturedMode): Draft {
+export function toDraft(v: Variant, brandName: string, categories: Category[], mode: PositionMode): Draft {
   return {
     title: v.title,
     excerpt: v.excerpt,
@@ -46,7 +47,7 @@ export function toDraft(v: Variant, brandName: string, categories: Category[], m
     authorName: `Redaksi ${brandName}`,
     body: v.body,
     warnings: v.warnings ?? [],
-    featured: mode === "all" || (mode === "ai" && v.featured === true),
+    position: mode === "ai" ? (v.featured === true ? "featured" : "none") : mode,
     featuredReason: v.featuredReason ?? "",
     categories,
   };

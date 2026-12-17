@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ApiError, adminApi } from "@/lib/admin/api";
 import { refreshPublic } from "@/lib/admin/revalidate";
 import { ADMIN_PATH, SESSION_COOKIE, currentSite, requireSession, sessionCookieOptions } from "@/lib/admin/session";
+import { positionFlags, type Position } from "@/lib/position";
 
 export interface FormState {
   error?: string;
@@ -78,7 +79,9 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
 
   const values: Record<string, string> = {};
   for (const f of ARTICLE_FIELDS) values[f] = str(form.get(f));
-  values.featured = str(form.get("featured")) === "on" ? "on" : ""; // an unticked checkbox sends nothing
+  const chosen = str(form.get("position"));
+  const position: Position = chosen === "headline" || chosen === "featured" ? chosen : "none";
+  values.position = position;
 
   const id = str(form.get("id"));
   const body = parseBody(str(form.get("body")) || '{"type":"doc","content":[]}');
@@ -91,7 +94,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     categorySlug: values.categorySlug,
     coverImageUrl: values.coverImageUrl,
     authorName: values.authorName,
-    featured: values.featured === "on",
+    ...positionFlags(position),
     status: values.status,
     publishedAt: values.publishedAt || null,
     body,

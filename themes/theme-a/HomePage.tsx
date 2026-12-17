@@ -35,8 +35,8 @@ function Thumb({ a, className, sizes, priority }: { a: ArticleSummary; className
   );
 }
 
-export function HomePage({ brand, articles, picks }: HomeProps) {
-  const [hero] = articles;
+export function HomePage({ brand, articles, picks, headline }: HomeProps) {
+  const hero = headline ?? articles[0];
   if (!hero) return <p className="py-10 text-center text-wn-mute">Belum ada berita.</p>;
 
   // A story shows once per page.

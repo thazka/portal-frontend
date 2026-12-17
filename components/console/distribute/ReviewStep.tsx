@@ -5,6 +5,7 @@ import { buttonClass, cardClass, fieldClass, labelClass } from "@/components/ui/
 import { Badge, Notice } from "@/components/ui/ui";
 import type { ArticleBodyData } from "@/types/api.types";
 import { missing, type Category, type DistributeBrand, type Draft, type Saved } from "./model";
+import { PositionField } from "@/components/base/PositionField";
 
 export interface Failure {
   brand: string;
@@ -175,15 +176,7 @@ export function ReviewStep({
                   <input id="v-author" value={draft.authorName} maxLength={100} onChange={(e) => onPatch(selected, { authorName: e.target.value })} className={fieldClass} />
                 </div>
               </div>
-              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm font-medium has-checked:border-indigo-300 has-checked:bg-indigo-50/60">
-                <input type="checkbox" checked={draft.featured} onChange={(e) => onPatch(selected, { featured: e.target.checked })} className="mt-0.5 size-4 accent-indigo-600" />
-                <span>
-                  Berita pilihan
-                  <span className="mt-0.5 block text-xs font-normal text-slate-500">
-                    {draft.featuredReason ? `Saran AI: ${draft.featuredReason}` : "Tampil di bagian “Pilihan” pada beranda brand ini."}
-                  </span>
-                </span>
-              </label>
+              <PositionField name={`position-${selected}`} value={draft.position} onChange={(position) => onPatch(selected, { position })} note={draft.featuredReason ? `Saran AI untuk kotak Pilihan: ${draft.featuredReason}` : undefined} />
               <div>
                 <p className={labelClass}>Isi</p>
                 <div className="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 p-4">

@@ -128,6 +128,7 @@ export default async function ArticlesPage({
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {scheduled ? <Badge tone="info">Terjadwal</Badge> : <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>}
+                        {a.headline && <Badge tone="info">Utama</Badge>}
                         {a.featured && (
                           <Badge tone="warning">
                             <Icon name="star" className="size-3" />

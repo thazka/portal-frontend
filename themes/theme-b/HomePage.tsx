@@ -22,8 +22,8 @@ function Heading({ id, children, href }: { id: string; children: string; href?: 
   );
 }
 
-export function HomePage({ brand, articles, picks }: HomeProps) {
-  const [hero] = articles;
+export function HomePage({ brand, articles, picks, headline }: HomeProps) {
+  const hero = headline ?? articles[0];
   if (!hero) return <p className="py-10 text-center text-sm-mute">Belum ada berita.</p>;
 
   // A story shows once per page. Editor's picks are taken first, then the category features, then the newest rest.
