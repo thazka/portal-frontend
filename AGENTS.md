@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Quality bar
+
+Code must be robust, clean, performant, scalable, maintainable and production ready.
+
+- `pnpm check` must report 0 problems before a change is called done. It runs the TypeScript, Next.js and Tailwind
+  editor diagnostics, which `pnpm typecheck` and `pnpm build` do not all show.
+- `"use client"` marks the boundary only: put it on components a server component renders. A component with
+  function props that only client components import does not get the directive.
+- Every indexable public page sets `alternates.canonical`.

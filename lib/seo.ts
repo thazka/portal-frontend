@@ -1,4 +1,6 @@
 import { brandLogo } from "@/lib/brandLogos";
+import { clip } from "@/lib/clip";
+import { TITLE_MAX } from "@/lib/homeTitle";
 import { plainText } from "@/lib/doc";
 import type { Article, Brand, Category } from "@/types/api.types";
 
@@ -73,6 +75,7 @@ export function articleJsonLd(brand: Brand, article: Article) {
     url,
     inLanguage: brand.locale,
     articleSection: article.category.name,
+    ...(article.keywords?.length ? { keywords: article.keywords } : {}),
     author: { "@type": "Person", name: article.authorName },
     publisher: organization(brand),
     ...(article.coverImageUrl ? { image: [absoluteUrl(brand, article.coverImageUrl)] } : {}),
@@ -101,18 +104,10 @@ export function xmlEscape(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-/** Cuts text at a word boundary so it fits `max` characters, ending in an ellipsis when it was shortened. */
-export function clip(text: string, max: number): string {
-  const t = text.replace(/\s+/g, " ").trim();
-  if (t.length <= max) return t;
-  const cut = t.slice(0, max - 1);
-  const at = cut.lastIndexOf(" ");
-  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,;:–-]+$/, "")}…`;
-}
-
-/** Search results show about 60 characters of a title and 155 of a description. */
-export const TITLE_MAX = 60;
+/** Search results show about 155 characters of a description. */
 export const DESCRIPTION_MAX = 155;
+
+export { clip, TITLE_MAX };
 
 /** Page title with the brand appended only when both still fit in the visible length. */
 export function seoTitle(title: string, brandName: string): string {

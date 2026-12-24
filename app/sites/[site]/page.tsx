@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/base/JsonLd";
 import { getArticles, getBrand, getCategories } from "@/lib/api";
-import { brandDescription, openGraphBase, websiteJsonLd, TITLE_MAX, clip } from "@/lib/seo";
+import { homeTitle } from "@/lib/homeTitle";
+import { brandDescription, openGraphBase, websiteJsonLd } from "@/lib/seo";
 import { getTheme } from "@/themes";
 
 export const revalidate = 60;
@@ -20,13 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const brand = await getBrand(site);
   if (!brand) return {};
 
-  // The brand name leads so it survives when a long tagline gets cut off.
-  const title = clip(`${brand.name} - ${brand.tagline.trim() || "Berita Terkini Hari Ini"}`, TITLE_MAX);
-  const description = brandDescription(brand, await getCategories(site));
+  const title = homeTitle(brand.name, brand.tagline);
+  const categories = await getCategories(site);
+  const description = brandDescription(brand, categories);
 
   return {
     title: { absolute: title },
     description,
+    keywords: [brand.name, ...categories.map((c) => `berita ${c.name.toLowerCase()}`)],
     alternates: { canonical: "/" },
     openGraph: { ...openGraphBase(brand), type: "website", title, description, url: "/" },
   };

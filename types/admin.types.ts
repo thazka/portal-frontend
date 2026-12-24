@@ -22,6 +22,7 @@ export interface AdminArticle {
   coverImageUrl?: string;
   categorySlug: string;
   categoryName: string;
+  keywords: string[];
   authorId?: string;
   authorName: string;
   featured: boolean;

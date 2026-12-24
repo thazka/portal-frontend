@@ -44,7 +44,7 @@ export default async function MediaPage({
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {result.items.map((m) => (
             <li key={m.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="aspect-[4/3] bg-slate-100">
+              <div className="aspect-4/3 bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnails */}
                 <img src={m.url} alt="" width={m.width} height={m.height} loading="lazy" className="h-full w-full object-cover" />
               </div>

@@ -18,6 +18,7 @@ import {
   type SiteState,
 } from "@/app/console/(auth)/portal/actions";
 import { TagInput } from "@/components/console/TagInput";
+import { fullHomeTitle, homeTitle, TITLE_MAX, TITLE_MIN } from "@/lib/homeTitle";
 import { Icon } from "@/components/ui/icons";
 import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/styles";
 import { Stepper } from "@/components/ui/Stepper";
@@ -47,6 +48,23 @@ function Field({ label, name, error, hint, ...props }: { label: string; name: st
       <input name={name} className={fieldClass} aria-invalid={error ? true : undefined} {...props} />
       {error ? <span role="alert" className={`block font-normal ${errorClass}`}>{error}</span> : hint && <span className={`block font-normal ${hintClass}`}>{hint}</span>}
     </label>
+  );
+}
+
+/** The home page title as search results will show it, with a verdict on its length. */
+function TitlePreview({ name, tagline }: { name: string; tagline: string }) {
+  if (!name.trim()) return null;
+  const length = fullHomeTitle(name, tagline).length;
+  const [tone, verdict] =
+    length < TITLE_MIN ? ["text-amber-700", "masih pendek, tambahkan kata yang dicari orang"]
+    : length > TITLE_MAX ? ["text-amber-700", "kepanjangan, akan terpotong"]
+    : ["text-emerald-700", "pas"];
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+      <p className="text-xs text-slate-500">Judul beranda di Google</p>
+      <p className="text-sm font-medium text-slate-800">{homeTitle(name, tagline)}</p>
+      <p aria-live="polite" className={`text-xs ${tone}`}>{length} karakter, {verdict}. Idealnya {TITLE_MIN}–{TITLE_MAX}.</p>
+    </div>
   );
 }
 
@@ -122,6 +140,7 @@ function NewSiteForm({ close }: { close: () => void }) {
   // The slug follows the name until it is typed by hand.
   const [name, setName] = useState("");
   const [slug, setSlug] = useState<string | null>(null);
+  const [tagline, setTagline] = useState("");
   const errors = state.fields ?? {};
   const [step, setStep] = useState(0);
   // A refusal from the server opens the step that holds the first refused field.
@@ -202,7 +221,8 @@ function NewSiteForm({ close }: { close: () => void }) {
             <Field label="Nama portal" name="name" required autoFocus maxLength={100} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
             <Field label="Slug" name="slug" required maxLength={60} value={slug ?? slugOf(name)} onChange={(e) => setSlug(e.target.value)} error={errors.slug} hint="Tidak bisa diubah nanti." />
           </div>
-          <Field label="Tagline (opsional)" name="tagline" maxLength={200} error={errors.tagline} />
+          <Field label="Tagline (opsional)" name="tagline" maxLength={200} value={tagline} onChange={(e) => setTagline(e.target.value)} error={errors.tagline} />
+          <TitlePreview name={name} tagline={tagline} />
           <Themes current="theme-a" />
         </div>
 
@@ -233,13 +253,16 @@ function NewSiteForm({ close }: { close: () => void }) {
 
 export function ProfileForm({ site }: { site: Site }) {
   const { state, pending, form } = useSiteForm(updateSiteAction.bind(null, site.slug));
+  const [name, setName] = useState(site.name);
+  const [tagline, setTagline] = useState(site.tagline);
   return (
     <form {...form}>
       <Panel title="Profil" description="Nama dan tampilan situs publik." className={stretchPanel}>
         {state.error && <Notice tone="danger">{state.error}</Notice>}
         {state.ok && <Notice tone="success">Tersimpan.</Notice>}
-        <Field label="Nama portal" name="name" required maxLength={100} defaultValue={site.name} error={state.fields?.name} />
-        <Field label="Tagline" name="tagline" maxLength={200} defaultValue={site.tagline} error={state.fields?.tagline} />
+        <Field label="Nama portal" name="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} error={state.fields?.name} />
+        <Field label="Tagline" name="tagline" maxLength={200} value={tagline} onChange={(e) => setTagline(e.target.value)} error={state.fields?.tagline} />
+        <TitlePreview name={name} tagline={tagline} />
         <Themes current={site.theme} />
         <button type="submit" disabled={pending} className={`${buttonClass("primary")} mt-auto self-start`}>{pending ? "Menyimpan…" : "Simpan"}</button>
       </Panel>
@@ -320,7 +343,7 @@ export function CategoryRow({ slug, category, first, last, only }: { slug: strin
   return (
     <li className="flex flex-wrap items-center gap-2 py-2">
       <form {...form} className="flex min-w-52 flex-1 items-center gap-2">
-        <input name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label={`Nama kategori ${category.name}`} className={`${fieldClass} mt-0`} />
+        <input name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label={`Nama kategori ${category.name}`} className={`${fieldClass} mt-0!`} />
         {name.trim() !== category.name && <button type="submit" disabled={pending} className={buttonClass("primary", "sm")}>Simpan</button>}
       </form>
       <span className="w-20 text-right text-xs tabular-nums text-slate-500">{category.articles} artikel</span>

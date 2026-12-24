@@ -17,6 +17,7 @@ export interface Variant {
   brand: string;
   title: string;
   excerpt: string;
+  keywords: string[];
   body: ArticleBodyData;
   warnings: string[];
   /** The model's suggestion to show the story in this brand's picks sections. */

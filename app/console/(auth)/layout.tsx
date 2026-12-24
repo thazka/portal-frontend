@@ -29,7 +29,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
       logoutAction={consoleLogoutAction}
       sidebarCookie={SIDEBAR_COOKIE}
       defaultCollapsed={collapsed}
-      width="max-w-[90rem]"
+      width="max-w-360"
     >
       {children}
     </AppShell>

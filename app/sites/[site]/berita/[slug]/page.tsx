@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: seoTitle(article.title, brand.name) },
     description,
+    keywords: article.keywords,
     alternates: { canonical: `/berita/${article.slug}` },
     openGraph: {
       ...openGraphBase(brand),
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       modifiedTime: article.updatedAt,
       authors: [article.authorName],
       section: article.category.name,
+      tags: article.keywords,
       ...(article.coverImageUrl ? { images: [article.coverImageUrl] } : {}),
     },
     twitter: {

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui/icons";
 
@@ -143,7 +141,7 @@ export function Select({ label, value, options, onChange, hideLabel = false, hig
                 onClick={() => pick(v)}
                 className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm ${i === at ? "bg-slate-100" : ""} ${v === value ? "font-medium text-indigo-700" : "text-slate-700"}`}
               >
-                <span className="min-w-0 break-words">{text}</span>
+                <span className="min-w-0 wrap-break-word">{text}</span>
                 {v === value && <Icon name="check" className="size-4 shrink-0" />}
               </li>
             ))}

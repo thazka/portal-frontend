@@ -121,6 +121,7 @@ export interface PublishItem {
   brand: string;
   title: string;
   excerpt: string;
+  keywords: string[];
   body: Record<string, unknown>;
   categorySlug: string;
   authorName: string;
@@ -186,6 +187,7 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
     const payload = {
       title: item.title,
       excerpt: item.excerpt,
+      keywords: item.keywords,
       body,
       categorySlug: item.categorySlug,
       authorName: item.authorName,
@@ -234,6 +236,7 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
     if (new Set(items.map((i) => i?.brand)).size !== items.length) throw new Error("duplicate brand");
     for (const i of items) {
       const texts = [i?.brand, i?.title, i?.excerpt, i?.categorySlug, i?.authorName];
+      if (!Array.isArray(i.keywords) || i.keywords.some((k) => typeof k !== "string")) throw new Error("keywords");
       if (texts.some((v) => typeof v !== "string") || !parseDoc(JSON.stringify(i.body) ?? "")) throw new Error("item");
       if (i.coverImageUrl !== undefined && i.coverImageUrl !== "" && !OWN_MEDIA.test(i.coverImageUrl)) throw new Error("cover");
     }

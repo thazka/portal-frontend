@@ -1,5 +1,3 @@
-"use client";
-
 import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/styles";
 import { formatSchedule, scheduleProblem, scheduleTimes, SPACING_OPTIONS } from "@/lib/console/schedule";
 

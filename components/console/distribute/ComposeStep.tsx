@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useTransition, type FormEvent } from "react";
 import { materialCoverAction } from "@/app/console/actions";
 import { MediaEndpointProvider } from "@/components/admin/MediaEndpoint";

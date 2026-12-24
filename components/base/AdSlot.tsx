@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 /** Standard IAB sizes. The box is reserved at full height, so a creative that loads late never shifts the page. */
 const SIZES = {
-  leaderboard: { box: "h-[100px] max-w-[320px] md:h-[90px] md:max-w-[728px]", label: "320×100 / 728×90" },
-  rectangle: { box: "h-[250px] max-w-[300px]", label: "300×250" },
+  leaderboard: { box: "h-25 max-w-[320px] md:h-22.5 md:max-w-182", label: "320×100 / 728×90" },
+  rectangle: { box: "h-62.5 max-w-75", label: "300×250" },
 } as const;
 
 /**

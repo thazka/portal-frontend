@@ -82,6 +82,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
   const chosen = str(form.get("position"));
   const position: Position = chosen === "headline" || chosen === "featured" ? chosen : "none";
   values.position = position;
+  values.keywords = str(form.get("keywords"));
 
   const id = str(form.get("id"));
   const body = parseBody(str(form.get("body")) || '{"type":"doc","content":[]}');
@@ -91,6 +92,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     title: values.title,
     slug: values.slug,
     excerpt: values.excerpt,
+    keywords: values.keywords.split("\n").filter((k) => k.trim()),
     categorySlug: values.categorySlug,
     coverImageUrl: values.coverImageUrl,
     authorName: values.authorName,

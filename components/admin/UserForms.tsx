@@ -70,12 +70,12 @@ export function EditUserForm({ user, self }: { user: Member; self: boolean }) {
     <form action={action} className="flex flex-wrap items-end gap-3" noValidate>
       <input type="hidden" name="id" value={user.id} />
       <div className="min-w-48 flex-1">
-        <label htmlFor={`n-${user.id}`} className={`${labelClass} !text-xs !text-slate-600`}>Nama</label>
+        <label htmlFor={`n-${user.id}`} className={`${labelClass} text-xs! text-slate-600!`}>Nama</label>
         <input id={`n-${user.id}`} name="name" defaultValue={state.values?.name ?? user.name} maxLength={100} className={input} aria-invalid={!!f.name} />
       </div>
       {!self && (
         <div>
-          <label htmlFor={`r-${user.id}`} className={`${labelClass} !text-xs !text-slate-600`}>Peran</label>
+          <label htmlFor={`r-${user.id}`} className={`${labelClass} text-xs! text-slate-600!`}>Peran</label>
           <select key={state.values?.role ?? "init"} id={`r-${user.id}`} name="role" defaultValue={state.values?.role ?? user.role} className={input}>
             {ASSIGNABLE.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
           </select>
@@ -93,7 +93,7 @@ export function ResetPasswordForm({ user }: { user: Member }) {
     <form action={action} className="flex flex-wrap items-end gap-3" noValidate>
       <input type="hidden" name="id" value={user.id} />
       <div className="min-w-48 flex-1">
-        <label htmlFor={`p-${user.id}`} className={`${labelClass} !text-xs !text-slate-600`}>Kata sandi baru</label>
+        <label htmlFor={`p-${user.id}`} className={`${labelClass} text-xs! text-slate-600!`}>Kata sandi baru</label>
         <input id={`p-${user.id}`} name="password" type="password" autoComplete="new-password" minLength={10} className={input} aria-describedby={`pe-${user.id}`} />
       </div>
       <button type="submit" disabled={pending} className={buttonClass("secondary")}>

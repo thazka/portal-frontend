@@ -32,6 +32,7 @@ export interface Category {
 export interface Draft {
   title: string;
   excerpt: string;
+  keywords: string[];
   categorySlug: string;
   authorName: string;
   body: ArticleBodyData;
@@ -52,6 +53,7 @@ export function toDraft(v: Variant, brandName: string, categories: Category[], m
   return {
     title: v.title,
     excerpt: v.excerpt,
+    keywords: v.keywords ?? [],
     categorySlug: categories[0]?.slug ?? "",
     authorName: `Redaksi ${brandName}`,
     body: v.body,

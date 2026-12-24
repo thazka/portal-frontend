@@ -25,7 +25,7 @@ export function SiteLayout({ brand, categories, latest, children }: LayoutProps)
           </Link>
           <CategoryNav
             categories={categories}
-            className="order-last w-full sm:order-none sm:w-auto sm:flex-1"
+            className="order-last w-full sm:order-0 sm:w-auto sm:flex-1"
             linkClassName="py-2 text-[0.9375rem] font-medium transition-colors"
             activeClassName="border-sm-red text-sm-ink"
             idleClassName="border-transparent text-neutral-700 hover:text-sm-red"

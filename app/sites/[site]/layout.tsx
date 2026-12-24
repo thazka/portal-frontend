@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: Pick<SiteLayoutProps, "params
     title: { default: brand.name, template: `%s | ${brand.name}` },
     description: brandDescription(brand, categories),
     applicationName: brand.name,
+    publisher: brand.name,
     openGraph: { ...openGraphBase(brand), type: "website" },
     // Large image previews are what Google Discover and News cards need.
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },

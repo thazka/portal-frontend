@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { errorClass, fieldClass, labelClass } from "@/components/ui/styles";
 import { MAX_BRANDS, type DistributeBrand } from "./model";

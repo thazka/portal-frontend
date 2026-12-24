@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { ArticleBody } from "@/components/base/ArticleBody";
 import { buttonClass, cardClass, fieldClass, labelClass } from "@/components/ui/styles";
@@ -8,6 +6,7 @@ import type { ArticleBodyData } from "@/types/api.types";
 import { missing, type Category, type DistributeBrand, type Draft, type Saved } from "./model";
 import { PositionField } from "@/components/base/PositionField";
 import { SchedulePanel, type Schedule } from "./SchedulePanel";
+import { TagInput } from "@/components/console/TagInput";
 
 export interface Failure {
   brand: string;
@@ -169,6 +168,15 @@ export function ReviewStep({
                 <label htmlFor="v-excerpt" className={labelClass}>Ringkasan</label>
                 <textarea id="v-excerpt" value={draft.excerpt} maxLength={400} rows={2} onChange={(e) => onPatch(selected, { excerpt: e.target.value })} className={fieldClass} />
               </div>
+              <TagInput
+                key={selected}
+                label="Kata kunci"
+                name="v-keywords"
+                value={draft.keywords}
+                onChange={(keywords) => onPatch(selected, { keywords })}
+                maxLength={60}
+                hint="Disarankan AI. Maksimal 10."
+              />
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="v-category" className={labelClass}>Kategori</label>

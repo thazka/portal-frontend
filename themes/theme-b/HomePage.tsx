@@ -53,14 +53,14 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
           art="b"
           priority
           radius="rounded-sm"
-          ratio="aspect-4/5 sm:aspect-16/10 lg:aspect-auto lg:h-[30rem]"
+          ratio="aspect-4/5 sm:aspect-16/10 lg:aspect-auto lg:h-120"
           titleClass="text-2xl font-bold leading-tight sm:text-4xl"
           sizes="(min-width: 1024px) 820px, 100vw"
         />
         {mosaic.length > 0 && (
           <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2">
             {mosaic.map((a) => (
-              <OverlayCard key={a.id} a={a} art="b" radius="rounded-sm" ratio="aspect-16/10 lg:aspect-auto lg:h-[calc(15rem-0.1875rem)]" titleClass="text-base font-bold leading-snug" sizes="(min-width: 1024px) 410px, (min-width: 640px) 50vw, 100vw" />
+              <OverlayCard key={a.id} a={a} art="b" radius="rounded-sm" ratio="aspect-16/10 lg:aspect-auto lg:h-59.25" titleClass="text-base font-bold leading-snug" sizes="(min-width: 1024px) 410px, (min-width: 640px) 50vw, 100vw" />
             ))}
           </div>
         )}
@@ -92,7 +92,7 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
             </Heading>
             <div className="mt-4 grid gap-6 lg:grid-cols-2">
               <div className={i % 2 ? "lg:order-2" : ""}>
-                <StackCard a={first} art="b" badge="text" ratio="aspect-16/9" radius="rounded-sm" titleClass="text-xl font-bold leading-snug sm:text-2xl" dateClass="text-xs text-sm-mute" sizes="(min-width: 1024px) 608px, 100vw" />
+                <StackCard a={first} art="b" badge="text" ratio="aspect-video" radius="rounded-sm" titleClass="text-xl font-bold leading-snug sm:text-2xl" dateClass="text-xs text-sm-mute" sizes="(min-width: 1024px) 608px, 100vw" />
               </div>
               <ul className="divide-y divide-sm-line">
                 {others.map((a) => (

@@ -63,6 +63,7 @@ export interface ArticleSummary {
 }
 
 export interface Article extends ArticleSummary {
+  keywords?: string[];
   body: ArticleBodyData;
 }
 

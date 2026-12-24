@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { errorClass, hintClass, labelClass } from "@/components/ui/styles";
 
@@ -7,27 +5,30 @@ import { errorClass, hintClass, labelClass } from "@/components/ui/styles";
  * A list typed one item at a time: Enter or a comma adds it, Backspace on an empty box removes the last.
  * The form receives the items under `name`, one per line, including text not yet added.
  */
-export function TagInput({ label, name, initial = [], maxLength, required, hint, error }: {
+export function TagInput({ label, name, initial = [], value, onChange, maxLength, required, hint, error }: {
   label: string;
   name: string;
   initial?: string[];
+  /** With `onChange`, the caller owns the list instead. */
+  value?: string[];
+  onChange?: (tags: string[]) => void;
   maxLength?: number;
   required?: boolean;
   hint?: string;
   error?: string;
 }) {
   const id = useId();
-  const [tags, setTags] = useState(initial);
+  const [own, setOwn] = useState(initial);
+  const tags = value ?? own;
+  const setTags = (next: string[]) => (onChange ? onChange(next) : setOwn(next));
   const [text, setText] = useState("");
 
   function add(raw: string[]) {
-    setTags((current) => {
-      const next = [...current];
-      for (const item of raw.map((r) => r.trim().slice(0, maxLength))) {
-        if (item && !next.some((t) => t.toLowerCase() === item.toLowerCase())) next.push(item);
-      }
-      return next;
-    });
+    const next = [...tags];
+    for (const item of raw.map((r) => r.trim().slice(0, maxLength))) {
+      if (item && !next.some((t) => t.toLowerCase() === item.toLowerCase())) next.push(item);
+    }
+    if (next.length !== tags.length) setTags(next);
     setText("");
   }
 
@@ -37,7 +38,7 @@ export function TagInput({ label, name, initial = [], maxLength, required, hint,
       e.preventDefault();
       add([text]);
     } else if (e.key === "Backspace" && !text) {
-      setTags((current) => current.slice(0, -1));
+      setTags(tags.slice(0, -1));
     }
   }
 
@@ -64,7 +65,7 @@ export function TagInput({ label, name, initial = [], maxLength, required, hint,
               <button
                 type="button"
                 aria-label={`Hapus ${tag}`}
-                onClick={() => setTags((current) => current.filter((t) => t !== tag))}
+                onClick={() => setTags(tags.filter((t) => t !== tag))}
                 className="grid size-5 place-items-center rounded text-indigo-500 hover:bg-indigo-100 hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 ✕

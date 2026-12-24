@@ -72,7 +72,7 @@ export function MaterialList({ filter, result, failed }: { filter: MaterialFilte
       {/* Uncontrolled, so a date half typed is left alone; the key resets it when the address changes. */}
       <input key={filter[key]} type="date" defaultValue={filter[key]} min="2020-01-01" max={isoDay(0)}
         onChange={(e) => e.target.value >= "2020-01-01" && e.target.value <= isoDay(0) && apply({ [key]: e.target.value })}
-        className={`${fieldClass} !mt-1 h-10`} />
+        className={`${fieldClass} mt-1! h-10`} />
     </label>
   );
 
@@ -126,7 +126,7 @@ export function MaterialList({ filter, result, failed }: { filter: MaterialFilte
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-0 flex-1 basis-64">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-            <input type="search" aria-label="Cari judul atau isi" placeholder="Cari judul atau isi berita" maxLength={100} value={query} onChange={(e) => setQuery(e.target.value)} className={`${fieldClass} !mt-0 py-2.5 !pl-9`} />
+            <input type="search" aria-label="Cari judul atau isi" placeholder="Cari judul atau isi berita" maxLength={100} value={query} onChange={(e) => setQuery(e.target.value)} className={`${fieldClass} mt-0! py-2.5 pl-9!`} />
           </div>
           <Select label="Urutan" hideLabel className="w-44" value={filter.sort} options={OPTIONS.sort} onChange={(sort) => apply({ sort })} />
         </div>

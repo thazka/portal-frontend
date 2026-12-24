@@ -80,7 +80,7 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
           <ul className="grid divide-y divide-cs-line border-b border-cs-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {under.map((a) => (
               <li key={a.id} className="py-4 sm:px-4 sm:first:pl-0 sm:last:pr-0">
-                <StackCard a={a} art="c" badge="text" ratio="aspect-16/9" radius="rounded-sm" titleClass="text-[0.9375rem] font-bold leading-snug" dateClass="text-xs text-cs-mute" sizes="(min-width: 640px) 290px, 100vw" />
+                <StackCard a={a} art="c" badge="text" ratio="aspect-video" radius="rounded-sm" titleClass="text-[0.9375rem] font-bold leading-snug" dateClass="text-xs text-cs-mute" sizes="(min-width: 640px) 290px, 100vw" />
               </li>
             ))}
           </ul>
@@ -122,7 +122,7 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
                 </Heading>
                 <Link href={`/berita/${first.slug}`} className="group mt-3 block">
                   {first.coverImageUrl && (
-                    <div className="relative aspect-16/9 overflow-hidden rounded-sm">
+                    <div className="relative aspect-video overflow-hidden rounded-sm">
                       <Cover src={first.coverImageUrl} seed={first.slug} art="c" alt="" sizes="(min-width: 768px) 400px, 100vw" />
                     </div>
                   )}

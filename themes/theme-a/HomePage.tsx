@@ -78,7 +78,7 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
         {strip.map((a) => (
           <li key={a.id}>
             <Link href={`/berita/${a.slug}`} className="group block">
-              <Thumb a={a} className="aspect-16/9" sizes="(min-width: 1024px) 240px, 44vw" />
+              <Thumb a={a} className="aspect-video" sizes="(min-width: 1024px) 240px, 44vw" />
               <h3 className="mt-2 line-clamp-3 text-sm font-semibold leading-snug group-hover:underline">{a.title}</h3>
             </Link>
           </li>
@@ -93,7 +93,7 @@ export function HomePage({ brand, articles, picks, headline }: HomeProps) {
             Berita utama
           </h2>
           <Link href={`/berita/${hero.slug}`} className="group block">
-            {hero.coverImageUrl && <Thumb a={hero} className={popular.length ? "aspect-16/9" : "aspect-2/1"} sizes="(min-width: 1024px) 660px, 100vw" priority />}
+            {hero.coverImageUrl && <Thumb a={hero} className={popular.length ? "aspect-video" : "aspect-2/1"} sizes="(min-width: 1024px) 660px, 100vw" priority />}
             <h3 className="mt-3 text-balance text-2xl font-bold leading-tight tracking-tight group-hover:underline sm:text-[2rem]">{hero.title}</h3>
             <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs">
               <CategoryBadge slug={hero.category.slug} name={hero.category.name} variant="text" />

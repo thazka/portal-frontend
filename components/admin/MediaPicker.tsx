@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMediaEndpoint } from "@/components/admin/MediaEndpoint";
 import { Modal } from "@/components/admin/Modal";

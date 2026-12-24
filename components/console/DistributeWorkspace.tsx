@@ -242,7 +242,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
       .filter((brand) => drafts[brand] && !saved[brand])
       .map((brand) => {
         const d = drafts[brand];
-        return { brand, title: d.title, excerpt: d.excerpt, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position), publishedAt: times?.[brand] };
+        return { brand, title: d.title, excerpt: d.excerpt, keywords: d.keywords, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position), publishedAt: times?.[brand] };
       });
     if (items.length === 0 || publishing) return;
     const data = new FormData();

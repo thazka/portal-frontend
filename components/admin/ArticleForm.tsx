@@ -11,6 +11,7 @@ import type { AdminArticle } from "@/types/admin.types";
 import type { Category } from "@/types/api.types";
 import { PositionField } from "@/components/base/PositionField";
 import { positionOf, type Position } from "@/lib/position";
+import { TagInput } from "@/components/console/TagInput";
 
 const initial: FormState = {};
 
@@ -151,6 +152,15 @@ export function ArticleForm({
               <p id="excerpt-hint" className={hintClass}>Kosongkan untuk diambil otomatis dari awal isi artikel.</p>
               <FieldError id="excerpt-err" message={err.excerpt} />
             </div>
+
+            <TagInput
+              label="Kata kunci"
+              name="keywords"
+              initial={v?.keywords !== undefined ? v.keywords.split("\n").filter(Boolean) : article?.keywords}
+              maxLength={60}
+              hint="Maksimal 10. Kata yang dicari orang: nama, tempat, topik."
+              error={err.keywords}
+            />
 
             <div>
               <label htmlFor="slug" className={labelClass}>Slug (alamat artikel)</label>
