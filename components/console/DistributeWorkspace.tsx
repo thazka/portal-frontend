@@ -10,8 +10,14 @@ import { ComposeStep } from "./distribute/ComposeStep";
 import { PublishStep } from "./distribute/PublishStep";
 import type { Schedule } from "./distribute/SchedulePanel";
 import { ReviewStep, type Failure } from "./distribute/ReviewStep";
-import { Stepper } from "./distribute/Stepper";
+import { Stepper } from "@/components/ui/Stepper";
 import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type InitialStory, type PositionMode, type Saved, type Step } from "./distribute/model";
+
+const STEPS: { id: Step; label: string }[] = [
+  { id: "compose", label: "Tulis" },
+  { id: "review", label: "Periksa" },
+  { id: "publish", label: "Terbit" },
+];
 
 /** Write once, review each brand's version, then save. "Write another" starts from a clean slate. */
 export function DistributeWorkspace({ brands, initial }: { brands: DistributeBrand[]; initial?: InitialStory }) {
@@ -248,7 +254,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
   return (
     <div className="space-y-5">
       <div ref={top} tabIndex={-1} className="scroll-mt-24 outline-none">
-        <Stepper current={step} reachable={{ compose: true, review: order.length > 0, publish: Boolean(publish.results) }} onSelect={setStep} />
+        <Stepper steps={STEPS} current={step} reachable={{ compose: true, review: order.length > 0, publish: Boolean(publish.results) }} onSelect={setStep} />
       </div>
 
       <ComposeStep

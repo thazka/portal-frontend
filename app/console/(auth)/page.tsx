@@ -8,11 +8,12 @@ import { CategoryChart } from "@/components/console/CategoryChart";
 import { PublishChart, type ChartSeries } from "@/components/console/PublishChart";
 import { SiteList } from "@/components/console/SiteList";
 import { Icon } from "@/components/ui/icons";
-import { buttonClass, cardClass } from "@/components/ui/styles";
-import { Badge, EmptyState, PageHeader } from "@/components/ui/ui";
+import { buttonClass, cardClass, linkClass } from "@/components/ui/styles";
+import { Badge, EmptyState, Notice, PageHeader } from "@/components/ui/ui";
 import { SERIES, brandColor } from "@/lib/console/colors";
 import { loadOverview, type BrandOverview } from "@/lib/console/overview";
 import { requireConsole } from "@/lib/console/session";
+import { NEEDS_ATTENTION, sitesApi } from "@/lib/console/sites";
 import { formatDateTime } from "@/lib/format";
 import { siteOrigin } from "@/lib/seo";
 import { STATUS_LABEL, type ArticleStatus } from "@/types/admin.types";
@@ -33,7 +34,12 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 export default async function OverviewPage() {
   const { token } = await requireConsole();
-  const { brands, days, categories, recent: latest } = await loadOverview(token);
+  const [{ brands, days, categories, recent: latest }, domains] = await Promise.all([
+    loadOverview(token),
+    // Only what the monitor already knows: the dashboard never waits for a certificate check.
+    sitesApi.status(token, [], "cached").catch(() => ({})),
+  ]);
+  const troubled = Object.values(domains).filter((d) => NEEDS_ATTENTION.has(d.state)).length;
 
   // One colour per brand only while there are few enough to tell apart; a larger network is one series.
   const colorFor = (index: number) => (brands.length <= SERIES.length ? brandColor(index) : SERIES[0]);
@@ -71,8 +77,15 @@ export default async function OverviewPage() {
         }
       />
 
+      {troubled > 0 && (
+        <Notice tone="warning" className="mb-4">
+          {troubled} domain perlu perhatian (DNS atau sertifikat SSL).{" "}
+          <Link href="/portal?masalah=1" className={linkClass}>Lihat</Link>
+        </Notice>
+      )}
+
       {brands.length === 0 ? (
-        <EmptyState title="Belum ada brand">Brand baru dibuat operator server dengan portalctl.</EmptyState>
+        <EmptyState title="Belum ada portal" action={{ href: "/portal", label: "Tambah portal" }} />
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -154,9 +167,6 @@ export default async function OverviewPage() {
         </>
       )}
 
-      <p className="mt-6 text-xs leading-5 text-slate-500">
-        Brand atau domain baru ditambahkan operator server dengan <code className="rounded bg-slate-100 px-1 py-0.5">portalctl</code>.
-      </p>
     </main>
   );
 }
