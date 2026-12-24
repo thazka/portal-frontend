@@ -19,6 +19,7 @@ export function AppShell({
   siteHref,
   sidebarCookie,
   defaultCollapsed,
+  mark,
   width = "max-w-6xl",
   children,
 }: {
@@ -33,6 +34,8 @@ export function AppShell({
   /** Cookie that remembers a narrowed side menu; without it the menu cannot be narrowed. */
   sidebarCookie?: string;
   defaultCollapsed?: boolean;
+  /** Logo of this area; without one the first letter of the title is used. */
+  mark?: ReactNode;
   /** Widest the page content may get. */
   width?: string;
   children: ReactNode;
@@ -46,9 +49,9 @@ export function AppShell({
       menu={
         <>
           <a href={homeHref} className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 group-data-[collapsed=true]/shell:justify-center group-data-[collapsed=true]/shell:px-0">
-            <Mark title={title} />
+            {mark ?? <Mark title={title} />}
             <span className="min-w-0 group-data-[collapsed=true]/shell:sr-only">
-              <span className="block truncate text-sm font-semibold text-slate-900">{title}</span>
+              <span className="block truncate text-[0.9375rem] font-semibold leading-5 tracking-tight text-slate-900">{title}</span>
               <span className="block truncate text-xs text-slate-500">{subtitle}</span>
             </span>
           </a>
@@ -62,7 +65,7 @@ export function AppShell({
       navbar={
         <>
           <a href={homeHref} aria-label={title} className="shrink-0 lg:hidden">
-            <Mark title={title} />
+            {mark ?? <Mark title={title} />}
           </a>
           <div className="min-w-0 flex-1">
             <PageCrumb nav={nav} />

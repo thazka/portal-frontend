@@ -1,6 +1,6 @@
 import type { AdminArticle, AdminArticlePage, AdminUser, MediaItem, MediaPage, Member } from "@/types/admin.types";
 
-const API_URL = process.env.API_URL ?? "http://localhost:8080";
+export const API_URL = process.env.API_URL ?? "http://localhost:8080";
 
 /** An error answer from the API, kept structured so forms can show per-field messages. */
 export class ApiError extends Error {

@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { consoleLogoutAction } from "@/app/console/actions";
 import { AppShell } from "@/components/ui/AppShell";
+import { NetworkMark } from "@/components/ui/NetworkMark";
 import type { NavItem } from "@/components/ui/NavLink";
 import { requireConsole } from "@/lib/console/session";
 
 const NAV: NavItem[] = [
   { href: "/", label: "Ringkasan", icon: "grid" },
+  { href: "/bahan", label: "Bahan berita", icon: "articles" },
   { href: "/distribute", label: "Tulis untuk banyak brand", icon: "sparkles" },
 ];
 
@@ -18,7 +20,8 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   return (
     <AppShell
       title="Konsol"
-      subtitle="Platform"
+      subtitle="Jaringan berita"
+      mark={<NetworkMark />}
       homeHref="/"
       nav={NAV}
       user={{ name: user.name, email: user.email }}

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConsoleLogin } from "@/components/console/ConsoleLogin";
 import { Icon, type IconName } from "@/components/ui/icons";
+import { NetworkMark } from "@/components/ui/NetworkMark";
 import { Notice } from "@/components/ui/ui";
 import { CONSOLE_COOKIE, assertConsoleHost, getConsoleSession } from "@/lib/console/session";
 
@@ -68,8 +69,9 @@ export default async function ConsoleLoginPage() {
 function Brandmark() {
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-indigo-600 font-bold text-white">K</span>
-      <span className="text-sm font-semibold">Konsol Platform</span>
+      {/* The ring keeps the dark tile visible on the dark panel. */}
+      <NetworkMark className="size-10 rounded-[11px] ring-1 ring-white/15" />
+      <span className="text-sm font-semibold tracking-tight">Konsol Jaringan Berita</span>
     </div>
   );
 }

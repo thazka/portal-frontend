@@ -1,4 +1,5 @@
-import { api, uploadMedia } from "@/lib/admin/api";
+import { API_URL, ApiError, api, uploadMedia } from "@/lib/admin/api";
+import { filterQuery, type Material, type MaterialFilter, type MaterialResult } from "@/lib/console/materials";
 import type { AdminArticle, AdminUser } from "@/types/admin.types";
 import type { ArticleBodyData } from "@/types/api.types";
 
@@ -50,6 +51,25 @@ export const consoleApi = {
 
   brands: async (token: string) =>
     (await api<{ items: ConsoleBrand[] }>("GET", "/v1/platform/brands", { token })).items,
+
+  materials: (token: string, filter: MaterialFilter) =>
+    api<MaterialResult>("GET", `/v1/platform/materials?${filterQuery(filter)}`, { token }),
+  material: (token: string, id: string) =>
+    api<Material>("GET", `/v1/platform/materials/${encodeURIComponent(id)}`, { token }),
+
+  /** The story's picture as a file, downloaded by the API from the publisher. */
+  materialImage: async (token: string, id: string): Promise<File> => {
+    const res = await fetch(`${API_URL}/v1/platform/materials/${encodeURIComponent(id)}/image`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+      throw new ApiError(res.status, data?.error?.code ?? "error", data?.error?.message ?? `API ${res.status}`);
+    }
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    return new File([await res.arrayBuffer()], `bahan.${type.split("/")[1]}`, { type });
+  },
 
   rewrite: (token: string, body: RewriteRequest) =>
     api<RewriteResult>("POST", "/v1/platform/distribution/rewrite", { token, body }),

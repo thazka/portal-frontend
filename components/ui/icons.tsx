@@ -1,4 +1,4 @@
-import { Check, ExternalLink, FileText, Images, LayoutGrid, LogOut, Menu, Plus, Search, Sparkles, Star, User, Users, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, FileText, Images, LayoutGrid, LogOut, Menu, Plus, Search, Sparkles, Star, User, Users, type LucideIcon } from "lucide-react";
 
 const ICONS = {
   articles: FileText,
@@ -13,6 +13,7 @@ const ICONS = {
   star: Star,
   search: Search,
   check: Check,
+  chevron: ChevronDown,
   menu: Menu,
 } satisfies Record<string, LucideIcon>;
 

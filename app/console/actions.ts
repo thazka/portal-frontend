@@ -266,3 +266,16 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
   }
   return { results };
 }
+
+/** Copies a story's picture into a brand's library, so it can be used as the cover. */
+export async function materialCoverAction(brand: string, id: string): Promise<{ url?: string; error?: string }> {
+  const { token } = await requireConsole();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(brand)) return { error: "Brand tidak dikenal." };
+  try {
+    const file = await consoleApi.materialImage(token, id);
+    return { url: (await consoleApi.uploadMedia(brand, token, file)).url };
+  } catch (error) {
+    console.error("copy material image failed", error);
+    return { error: error instanceof ApiError && error.status === 429 ? error.message : "Foto tidak bisa diambil dari situs sumber." };
+  }
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { pageNumbers } from "@/lib/pageNumbers";
 import { badgeTones, buttonClass, cardClass, noticeTones, type Tone } from "@/components/ui/styles";
 
 /** Title row of a page: heading, one line of help, and the main action on the right. */
@@ -63,9 +64,10 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-/** Previous / next links with the page counter in between. */
+/** Previous / next links around the page numbers. Small screens get the counter instead of the numbers. */
 export function Pager({ page, pages, hrefFor }: { page: number; pages: number; hrefFor: (page: number) => string }) {
   if (pages <= 1) return null;
+  const number = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
   return (
     <nav aria-label="Halaman" className="mt-5 flex items-center justify-between gap-3 text-sm">
       {page > 1 ? (
@@ -73,7 +75,21 @@ export function Pager({ page, pages, hrefFor }: { page: number; pages: number; h
       ) : (
         <span />
       )}
-      <span className="text-slate-600">Halaman {page} dari {pages}</span>
+      <span className="text-slate-600 sm:hidden">Halaman {page} dari {pages}</span>
+      <ol className="flex items-center gap-1 max-sm:hidden">
+        {pageNumbers(page, pages).map((n, i) => (
+          <li key={n === "gap" ? `gap-${i}` : n}>
+            {n === "gap" ? (
+              <span aria-hidden="true" className="grid h-9 w-7 place-items-center text-slate-400">…</span>
+            ) : (
+              <Link href={hrefFor(n)} aria-label={`Halaman ${n}`} aria-current={n === page ? "page" : undefined}
+                className={`${number} ${n === page ? "bg-indigo-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}>
+                {n}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
       {page < pages ? (
         <Link href={hrefFor(page + 1)} className={buttonClass("secondary", "sm")}>Berikutnya →</Link>
       ) : (

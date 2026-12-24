@@ -12,6 +12,14 @@ export interface DistributeBrand {
   origin: string | null;
 }
 
+/** A story that the compose step starts with, taken from the material list. */
+export interface InitialStory {
+  title: string;
+  body: ArticleBodyData;
+  /** The story's picture, if it has one: `id` names the material it belongs to. */
+  photo?: { id: string; url: string };
+}
+
 export type Step = "compose" | "review" | "publish";
 /** What every new version starts with; "ai" follows the model's suggestion for picks. */
 export type PositionMode = "ai" | Position;
