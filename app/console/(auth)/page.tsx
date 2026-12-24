@@ -23,9 +23,10 @@ config.autoAddCss = false;
 
 export const metadata: Metadata = { title: "Ringkasan · Konsol" };
 
-const STATUS_TONE: Record<ArticleStatus, "success" | "warning" | "neutral"> = {
+const STATUS_TONE: Record<ArticleStatus, "success" | "warning" | "neutral" | "info"> = {
   PUBLISHED: "success",
   REVIEW: "warning",
+  APPROVED: "info",
   DRAFT: "neutral",
 };
 
@@ -54,6 +55,7 @@ export default async function OverviewPage() {
   const week = total((s) => sum(s.daily.slice(half)));
   const weekBefore = total((s) => sum(s.daily.slice(0, half)));
   const review = total((s) => s.review);
+  const approved = total((s) => s.approved);
   const published = total((s) => s.published);
 
   const labels = days.map((day) => dayLabel.format(new Date(`${day}T00:00:00Z`)));
@@ -91,7 +93,7 @@ export default async function OverviewPage() {
           <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <Kpi icon={faCircleCheck} tint="bg-emerald-50 text-emerald-600" label="Artikel terbit" value={published} note="Di seluruh situs" />
             <Kpi icon={faCalendarWeek} tint="bg-indigo-50 text-indigo-600" label="Terbit 7 hari" value={week} note={weekDelta(week, weekBefore)} />
-            <Kpi icon={faClock} tint="bg-amber-50 text-amber-600" label="Menunggu tinjauan" value={review} note={review ? "Perlu diperiksa editor" : "Tidak ada antrean"} />
+            <Kpi icon={faClock} tint="bg-amber-50 text-amber-600" label="Menunggu tinjauan" value={review} note={approved ? `${approved} siap terbit` : review ? "Perlu diperiksa editor" : "Tidak ada antrean"} />
             <Kpi icon={faFilePen} tint="bg-slate-100 text-slate-500" label="Draf" value={total((s) => s.drafts)} note="Belum diajukan" />
           </dl>
 

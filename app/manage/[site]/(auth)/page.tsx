@@ -15,13 +15,15 @@ export const metadata: Metadata = { title: "Artikel" };
 const NOTICES: Record<string, { tone: Tone; text: string }> = {
   saved: { tone: "success", text: "Artikel disimpan." },
   deleted: { tone: "success", text: "Artikel dihapus." },
+  approved: { tone: "success", text: "Artikel disetujui dan siap terbit." },
+  returned: { tone: "success", text: "Artikel dikembalikan ke penulis dengan catatan revisi." },
   denied: { tone: "danger", text: "Artikel tidak ditemukan atau Anda tidak berhak mengubahnya." },
 };
 
-const STATUS_TONE: Record<ArticleStatus, Tone> = { DRAFT: "neutral", REVIEW: "warning", PUBLISHED: "success" };
+const STATUS_TONE: Record<ArticleStatus, Tone> = { DRAFT: "neutral", REVIEW: "warning", APPROVED: "info", PUBLISHED: "success" };
 
 const LIMIT = 20;
-const FILTERS: StatusFilter[] = ["DRAFT", "REVIEW", "PUBLISHED", "SCHEDULED"];
+const FILTERS: StatusFilter[] = ["DRAFT", "REVIEW", "APPROVED", "PUBLISHED", "SCHEDULED"];
 const FILTER_LABEL: Record<StatusFilter, string> = { ...STATUS_LABEL, SCHEDULED: "Terjadwal" };
 
 export default async function ArticlesPage({
@@ -127,7 +129,13 @@ export default async function ArticlesPage({
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {scheduled ? <Badge tone="info">Terjadwal</Badge> : <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>}
+                        {scheduled ? (
+                          <Badge tone="info">Terjadwal</Badge>
+                        ) : a.status === "DRAFT" && a.lastReview === "REVISION" ? (
+                          <Badge tone="danger">Perlu revisi</Badge>
+                        ) : (
+                          <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
+                        )}
                         {a.headline && <Badge tone="info">Utama</Badge>}
                         {a.featured && (
                           <Badge tone="warning">

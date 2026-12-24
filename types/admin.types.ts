@@ -2,7 +2,8 @@
 import type { ArticleBodyData } from "./api.types";
 
 export type Role = "SUPER_ADMIN" | "BRAND_ADMIN" | "EDITOR" | "AUTHOR";
-export type ArticleStatus = "DRAFT" | "REVIEW" | "PUBLISHED";
+export type ArticleStatus = "DRAFT" | "REVIEW" | "APPROVED" | "PUBLISHED";
+export type ReviewAction = "SUBMITTED" | "REVISION" | "APPROVED" | "PUBLISHED";
 /** List filter only: PUBLISHED with a publication time in the future. */
 export type StatusFilter = ArticleStatus | "SCHEDULED";
 
@@ -34,6 +35,16 @@ export interface AdminArticle {
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
+  lastReview?: ReviewAction;
+  /** Newest first. Not part of list results. */
+  reviews?: ReviewEvent[];
+}
+
+export interface ReviewEvent {
+  action: ReviewAction;
+  note?: string;
+  actorName: string;
+  createdAt: string;
 }
 
 export interface AdminArticlePage {
@@ -81,7 +92,16 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const STATUS_LABEL: Record<ArticleStatus, string> = {
   DRAFT: "Draf",
   REVIEW: "Menunggu tinjauan",
+  APPROVED: "Siap terbit",
   PUBLISHED: "Terbit",
+};
+
+/** Reads after the actor's name in an article's history. */
+export const REVIEW_LABEL: Record<ReviewAction, string> = {
+  SUBMITTED: "mengajukan tinjauan",
+  REVISION: "meminta revisi",
+  APPROVED: "menyetujui",
+  PUBLISHED: "menerbitkan",
 };
 
 export const canPublish = (role: Role) => role !== "AUTHOR";

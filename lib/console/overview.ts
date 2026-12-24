@@ -5,6 +5,7 @@ import type { ArticleStatus } from "@/types/admin.types";
 export interface BrandStats {
   published: number;
   review: number;
+  approved: number;
   drafts: number;
   /** Latest change to any of the brand's articles. */
   updatedAt?: string;
@@ -47,6 +48,6 @@ export async function loadOverview(token: string): Promise<Overview> {
     api<OverviewAnswer>("GET", "/v1/platform/overview", { token }),
   ]);
   const stats = new Map(data.brands.map((b) => [b.slug, b]));
-  const empty: BrandStats = { published: 0, review: 0, drafts: 0, daily: data.days.map(() => 0) };
+  const empty: BrandStats = { published: 0, review: 0, approved: 0, drafts: 0, daily: data.days.map(() => 0) };
   return { days: data.days, categories: data.categories ?? [], recent: data.recent, brands: brands.map((b) => ({ ...b, stats: stats.get(b.slug) ?? empty })) };
 }

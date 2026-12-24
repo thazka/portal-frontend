@@ -129,6 +129,29 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
   redirect(`${ADMIN_PATH}?notice=saved`);
 }
 
+export async function reviewArticleAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  const id = str(form.get("id"));
+  const decision = str(form.get("action"));
+  const values = { note: str(form.get("note")) };
+  if (!id) redirect(ADMIN_PATH);
+
+  try {
+    await adminApi.review(site, token, id, { action: decision, note: values.note, updatedAt: str(form.get("updatedAt")) });
+  } catch (e) {
+    if (e instanceof ApiError) {
+      if (e.status === 401) redirect(`${ADMIN_PATH}/login`);
+      if (e.status === 403 || e.status === 404) redirect(`${ADMIN_PATH}?notice=denied`);
+      if (e.status === 409) return { values, error: "Artikel baru saja berubah. Muat ulang halaman, baca lagi, lalu putuskan." };
+      if (e.status === 422) return { values, fields: e.fields };
+    }
+    console.error("review article failed", e);
+    return { values, error: "Gagal menyimpan keputusan. Coba lagi sebentar." };
+  }
+  redirect(`${ADMIN_PATH}?notice=${decision === "approve" ? "approved" : "returned"}`);
+}
+
 export async function deleteArticleAction(form: FormData): Promise<void> {
   const site = await currentSite();
   const { token } = await requireSession(site);

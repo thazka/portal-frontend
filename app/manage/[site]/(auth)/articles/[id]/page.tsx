@@ -21,8 +21,8 @@ export default async function EditArticlePage({ params }: { params: Promise<{ si
     }),
   ]);
   if (!article) notFound();
-  // An author cannot change an article once it is live; show the list instead of a form that would fail.
-  if (!canPublish(user.role) && article.status === "PUBLISHED") redirect("/admin?notice=denied");
+  // An author cannot change an article once it is approved or live; show the list instead of a form that would fail.
+  if (!canPublish(user.role) && (article.status === "APPROVED" || article.status === "PUBLISHED")) redirect("/admin?notice=denied");
 
   return (
     <main>

@@ -65,6 +65,8 @@ export const adminApi = {
     api<AdminArticle>("POST", `${base(site)}/admin/articles`, { token, body }),
   update: (site: string, token: string, id: string, body: unknown) =>
     api<AdminArticle>("PUT", `${base(site)}/admin/articles/${encodeURIComponent(id)}`, { token, body }),
+  review: (site: string, token: string, id: string, body: unknown) =>
+    api<AdminArticle>("POST", `${base(site)}/admin/articles/${encodeURIComponent(id)}/review`, { token, body }),
   remove: (site: string, token: string, id: string) =>
     api<AdminArticle>("DELETE", `${base(site)}/admin/articles/${encodeURIComponent(id)}`, { token }),
 
