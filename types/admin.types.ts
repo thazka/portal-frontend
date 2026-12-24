@@ -7,6 +7,8 @@ export type ReviewAction = "SUBMITTED" | "REVISION" | "APPROVED" | "PUBLISHED";
 /** List filter only: PUBLISHED with a publication time in the future. */
 export type StatusFilter = ArticleStatus | "SCHEDULED";
 
+export type Priority = "NORMAL" | "HIGH" | "URGENT";
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -35,6 +37,7 @@ export interface AdminArticle {
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
+  priority: Priority;
   lastReview?: ReviewAction;
   /** Newest first. Not part of list results. */
   reviews?: ReviewEvent[];
@@ -103,5 +106,7 @@ export const REVIEW_LABEL: Record<ReviewAction, string> = {
   APPROVED: "menyetujui",
   PUBLISHED: "menerbitkan",
 };
+
+export const PRIORITY_LABEL: Record<Priority, string> = { NORMAL: "Normal", HIGH: "Tinggi", URGENT: "Mendesak" };
 
 export const canPublish = (role: Role) => role !== "AUTHOR";

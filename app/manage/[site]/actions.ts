@@ -71,7 +71,7 @@ function parseBody(raw: string): Record<string, unknown> | null {
   }
 }
 
-const ARTICLE_FIELDS = ["title", "slug", "excerpt", "categorySlug", "coverImageUrl", "authorName", "status", "publishedAt", "sourceName", "sourceUrl", "coverCredit"] as const;
+const ARTICLE_FIELDS = ["title", "slug", "excerpt", "categorySlug", "coverImageUrl", "authorName", "status", "publishedAt", "sourceName", "sourceUrl", "coverCredit", "priority"] as const;
 
 export async function saveArticleAction(_prev: FormState, form: FormData): Promise<FormState> {
   const site = await currentSite();
@@ -101,6 +101,7 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     authorName: values.authorName,
     ...positionFlags(position),
     status: values.status,
+    priority: values.priority, // empty when the writer has no such field: the API keeps it
     publishedAt: values.publishedAt || null,
     body,
   };

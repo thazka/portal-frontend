@@ -8,7 +8,7 @@ import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { RichEditor } from "@/components/admin/RichEditor";
 import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/styles";
 import { Notice, Panel } from "@/components/ui/ui";
-import type { AdminArticle } from "@/types/admin.types";
+import { PRIORITY_LABEL, type AdminArticle } from "@/types/admin.types";
 import type { Category } from "@/types/api.types";
 import { PositionField } from "@/components/base/PositionField";
 import { positionOf, type Position } from "@/lib/position";
@@ -105,6 +105,18 @@ export function ArticleForm({
                 </select>
                 <FieldError id="status-err" message={err.status} />
               </div>
+
+              {canPublish && (
+                <div>
+                  <label htmlFor="priority" className={labelClass}>Prioritas</label>
+                  <select key={v?.priority ?? "init"} id="priority" name="priority" defaultValue={v?.priority ?? article?.priority ?? "NORMAL"} className={fieldClass}>
+                    {Object.entries(PRIORITY_LABEL).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                  <p className={hintClass}>Artikel tinggi atau mendesak yang belum terbit tampil paling atas di daftar.</p>
+                </div>
+              )}
 
               {canPublish && (
                 <div>

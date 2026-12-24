@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { config, type IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import "@fortawesome/fontawesome-svg-core/styles.css";
 import { faCalendarWeek, faCircleCheck, faClock, faFilePen } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CategoryChart } from "@/components/console/CategoryChart";
+import { Kpi } from "@/components/console/Kpi";
 import { PublishChart, type ChartSeries } from "@/components/console/PublishChart";
 import { SiteList } from "@/components/console/SiteList";
 import { Icon } from "@/components/ui/icons";
@@ -17,9 +15,6 @@ import { NEEDS_ATTENTION, sitesApi } from "@/lib/console/sites";
 import { formatDateTime } from "@/lib/format";
 import { siteOrigin } from "@/lib/seo";
 import { STATUS_LABEL, type ArticleStatus } from "@/types/admin.types";
-
-// The stylesheet is imported above; without this Font Awesome also injects it at runtime.
-config.autoAddCss = false;
 
 export const metadata: Metadata = { title: "Ringkasan · Konsol" };
 
@@ -178,17 +173,3 @@ function weekDelta(now: number, before: number): string {
   return `${now > before ? "▲" : "▼"} ${Math.abs(now - before)} dari 7 hari sebelumnya`;
 }
 
-function Kpi({ icon, tint, label, value, note }: { icon: IconDefinition; tint: string; label: string; value: number; note: string }) {
-  return (
-    <div className={`${cardClass} flex items-start gap-3.5 p-4`}>
-      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl text-lg max-sm:hidden ${tint}`}>
-        <FontAwesomeIcon icon={icon} />
-      </span>
-      <div className="min-w-0">
-        <dt className="text-sm text-slate-600">{label}</dt>
-        <dd className="text-3xl font-semibold leading-tight tracking-tight tabular-nums">{value.toLocaleString("id-ID")}</dd>
-        <dd className="text-xs text-slate-500">{note}</dd>
-      </div>
-    </div>
-  );
-}

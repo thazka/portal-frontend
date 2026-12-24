@@ -3,12 +3,13 @@ import Link from "next/link";
 import { deleteArticleAction } from "@/app/manage/[site]/actions";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Icon } from "@/components/ui/icons";
+import { Progress } from "@/components/ui/Progress";
 import { buttonClass, fieldClass, linkClass, type Tone } from "@/components/ui/styles";
 import { Badge, EmptyState, Notice, PageHeader, Pager } from "@/components/ui/ui";
 import { adminApi } from "@/lib/admin/api";
 import { ADMIN_PATH, requireSession } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/format";
-import { STATUS_LABEL, type ArticleStatus, type StatusFilter } from "@/types/admin.types";
+import { PRIORITY_LABEL, STATUS_LABEL, type ArticleStatus, type StatusFilter } from "@/types/admin.types";
 
 export const metadata: Metadata = { title: "Artikel" };
 
@@ -21,6 +22,8 @@ const NOTICES: Record<string, { tone: Tone; text: string }> = {
 };
 
 const STATUS_TONE: Record<ArticleStatus, Tone> = { DRAFT: "neutral", REVIEW: "warning", APPROVED: "info", PUBLISHED: "success" };
+
+const STEP: Record<ArticleStatus, 1 | 2 | 3 | 4> = { DRAFT: 1, REVIEW: 2, APPROVED: 3, PUBLISHED: 4 };
 
 const LIMIT = 20;
 const FILTERS: StatusFilter[] = ["DRAFT", "REVIEW", "APPROVED", "PUBLISHED", "SCHEDULED"];
@@ -136,6 +139,9 @@ export default async function ArticlesPage({
                         ) : (
                           <Badge tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Badge>
                         )}
+                        {a.priority !== "NORMAL" && (a.status !== "PUBLISHED" || scheduled) && (
+                          <Badge tone={a.priority === "URGENT" ? "danger" : "warning"}>{PRIORITY_LABEL[a.priority]}</Badge>
+                        )}
                         {a.headline && <Badge tone="info">Utama</Badge>}
                         {a.featured && (
                           <Badge tone="warning">
@@ -144,6 +150,7 @@ export default async function ArticlesPage({
                           </Badge>
                         )}
                       </div>
+                      <Progress step={scheduled ? 3 : STEP[a.status]} label={scheduled ? "Terjadwal" : STATUS_LABEL[a.status]} />
                       {scheduled && a.publishedAt && <div className="mt-1 text-xs text-slate-500">{formatDateTime(a.publishedAt)}</div>}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">{formatDateTime(a.updatedAt)}</td>
