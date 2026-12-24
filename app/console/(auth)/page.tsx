@@ -4,6 +4,7 @@ import { config, type IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { faCalendarWeek, faCircleCheck, faClock, faFilePen } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { CategoryChart } from "@/components/console/CategoryChart";
 import { PublishChart, type ChartSeries } from "@/components/console/PublishChart";
 import { SiteList } from "@/components/console/SiteList";
 import { Icon } from "@/components/ui/icons";
@@ -32,7 +33,7 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 export default async function OverviewPage() {
   const { token } = await requireConsole();
-  const { brands, days, recent: latest } = await loadOverview(token);
+  const { brands, days, categories, recent: latest } = await loadOverview(token);
 
   // One colour per brand only while there are few enough to tell apart; a larger network is one series.
   const colorFor = (index: number) => (brands.length <= SERIES.length ? brandColor(index) : SERIES[0]);
@@ -82,7 +83,7 @@ export default async function OverviewPage() {
           </dl>
 
           {/* Wide screens: trend and activity on the left, the sites as a rail on the right. Narrow: sites come before the feed. */}
-          <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_23rem] xl:grid-rows-[auto_1fr]">
+          <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_23rem] xl:grid-rows-[auto_auto_1fr]">
             <section aria-labelledby="chart" className={`${cardClass} p-5`}>
               <h2 id="chart" className="text-base font-semibold">Artikel terbit, {days.length} hari terakhir</h2>
               <p className="mb-4 mt-0.5 text-xs text-slate-500">Arahkan ke sebuah hari untuk melihat jumlahnya.</p>
@@ -90,7 +91,7 @@ export default async function OverviewPage() {
             </section>
 
             <SiteList
-              className="xl:col-start-2 xl:row-span-2 xl:row-start-1"
+              className="xl:col-start-2 xl:row-span-3 xl:row-start-1"
               sites={brands.map((b, i) => ({
                 slug: b.slug,
                 name: b.name,
@@ -100,6 +101,12 @@ export default async function OverviewPage() {
                 stats: { published: b.stats.published, review: b.stats.review, drafts: b.stats.drafts },
               }))}
             />
+
+            <section aria-labelledby="categories" className={`${cardClass} p-5 xl:col-start-1`}>
+              <h2 id="categories" className="text-base font-semibold">Distribusi kategori</h2>
+              <p className="mb-4 mt-0.5 text-xs text-slate-500">Artikel terbit per kategori di seluruh situs.</p>
+              <CategoryChart categories={categories} />
+            </section>
 
             <section aria-labelledby="recent" className={`${cardClass} overflow-hidden xl:col-start-1`}>
               <header className="border-b border-slate-100 px-5 py-4">
