@@ -107,7 +107,8 @@ export default async function SitesPage({ searchParams }: PageProps<"/console/po
             {query ? `Tidak ada yang cocok dengan "${query}".` : tab === "masalah" ? "Semua domain baik-baik saja." : "Belum ada portal di sini."}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          // `relative` keeps the screen reader labels inside the scroller, so they cannot widen the page.
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-180 text-left text-sm">
               <thead className="border-b border-slate-100 text-xs text-slate-500">
                 <tr>

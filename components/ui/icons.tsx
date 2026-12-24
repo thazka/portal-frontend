@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ExternalLink, FileText, Globe, Images, LayoutGrid, LogOut, Menu, Plus, Search, Settings, Sparkles, Star, User, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ExternalLink, FileText, Globe, Images, LayoutGrid, LogOut, Menu, Plus, Search, Settings, Sparkles, Star, User, Users, type LucideIcon } from "lucide-react";
 
 const ICONS = {
   articles: FileText,
@@ -7,6 +7,7 @@ const ICONS = {
   user: User,
   grid: LayoutGrid,
   globe: Globe,
+  calendar: CalendarDays,
   settings: Settings,
   sparkles: Sparkles,
   external: ExternalLink,

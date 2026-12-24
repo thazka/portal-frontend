@@ -10,6 +10,7 @@ const NAV: NavItem[] = [
   { href: "/", label: "Ringkasan", icon: "grid" },
   { href: "/bahan", label: "Bahan berita", icon: "articles" },
   { href: "/distribute", label: "Tulis untuk banyak brand", icon: "sparkles" },
+  { href: "/kalender", label: "Kalender publikasi", icon: "calendar" },
   { href: "/portal", label: "Portal & domain", icon: "globe" },
 ];
 
