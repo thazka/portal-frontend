@@ -6,7 +6,7 @@ import { consoleApi } from "@/lib/console/api";
 import { parseFilter, type MaterialResult } from "@/lib/console/materials";
 import { requireConsole } from "@/lib/console/session";
 
-export const metadata: Metadata = { title: "Bahan berita · Konsol" };
+export const metadata: Metadata = { title: "Sumber berita · Konsol" };
 
 const NOTHING: MaterialResult = { items: [], total: 0, page: 1, pages: 1, categories: [], sources: [], countries: [] };
 
@@ -22,7 +22,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   }
   return (
     <main>
-      <PageHeader title="Bahan berita" description="Pilih satu berita. Judul, isi, dan sumbernya terisi otomatis di halaman tulis untuk banyak brand." />
+      <PageHeader title="Sumber berita" description="Pilih satu berita. Judul, isi, dan sumbernya terisi otomatis di halaman Tulis berita." />
       {problem && <Notice tone="danger" className="mb-4">{problem}</Notice>}
       <MaterialList filter={filter} result={result} failed={problem !== ""} />
     </main>

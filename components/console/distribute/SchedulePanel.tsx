@@ -45,7 +45,7 @@ export function SchedulePanel({
             aria-invalid={!!problem} aria-describedby="schedule-hint schedule-err" className={fieldClass} />
         </div>
         <div>
-          <label htmlFor="schedule-spacing" className={labelClass}>Jeda antar brand</label>
+          <label htmlFor="schedule-spacing" className={labelClass}>Jeda antar portal</label>
           <select id="schedule-spacing" value={value.spacing} onChange={(e) => onChange({ ...value, spacing: Number(e.target.value) })} className={fieldClass}>
             {SPACING_OPTIONS.map((m) => (
               <option key={m} value={m}>{m === 0 ? "Serentak" : `${m} menit`}</option>
@@ -58,7 +58,7 @@ export function SchedulePanel({
       </p>
       {problem && <p id="schedule-err" role="alert" className={errorClass}>{problem}</p>}
       {value.start && !problem && open.length > 0 && (
-        <ul aria-label="Jam tayang per brand" className="mt-2 max-h-40 overflow-y-auto text-sm">
+        <ul aria-label="Jam tayang per portal" className="mt-2 max-h-40 overflow-y-auto text-sm">
           {open.map((slug) => (
             <li key={slug} className="flex justify-between gap-3 py-0.5">
               <span className="truncate">{nameOf(slug)}</span>

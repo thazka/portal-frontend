@@ -11,7 +11,7 @@ import { DOMAIN_STATE, NEEDS_ATTENTION, sitesApi, type DomainState, type DomainS
 import { siteOrigin } from "@/lib/seo";
 import { THEME_CATALOG, type ThemeId } from "@/themes/catalog";
 
-export const metadata: Metadata = { title: "Portal & domain · Konsol" };
+export const metadata: Metadata = { title: "Portal · Konsol" };
 
 const PER_PAGE = 10;
 const action = `${buttonClass("ghost", "sm")} size-9 px-0! text-slate-500 hover:text-slate-900`;
@@ -83,7 +83,7 @@ export default async function SitesPage({ searchParams }: PageProps<"/console/po
 
   return (
     <main>
-      <PageHeader title="Portal & domain" description="Situs di jaringan ini, domainnya, dan kondisi SSL-nya." actions={<NewSiteButton />} />
+      <PageHeader title="Portal" description="Daftar portal di jaringan ini, domainnya, dan kondisi SSL-nya." actions={<NewSiteButton />} />
 
       {/* No overflow-hidden here: it would cut the filter's list off when the table is short. */}
       <section className={cardClass}>

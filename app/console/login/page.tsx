@@ -10,9 +10,9 @@ import { CONSOLE_COOKIE, assertConsoleHost, getConsoleSession } from "@/lib/cons
 export const metadata: Metadata = { title: "Masuk · Konsol" };
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: "grid", title: "Semua situs di satu layar", text: "Jumlah artikel terbit, draf, dan perubahan terakhir tiap brand." },
-  { icon: "sparkles", title: "Tulis sekali, terbit di banyak brand", text: "Satu naskah ditulis ulang untuk tiap situs, lalu kamu periksa sebelum terbit." },
-  { icon: "users", title: "Akun terpisah", text: "Admin dan penulis brand masuk lewat situsnya sendiri, bukan lewat sini." },
+  { icon: "grid", title: "Semua situs di satu layar", text: "Jumlah artikel terbit, draf, dan perubahan terakhir tiap portal." },
+  { icon: "sparkles", title: "Tulis sekali, terbit di banyak portal", text: "Satu naskah ditulis ulang untuk tiap situs, lalu kamu periksa sebelum terbit." },
+  { icon: "users", title: "Akun terpisah", text: "Admin dan penulis portal masuk lewat situsnya sendiri, bukan lewat sini." },
 ];
 
 export default async function ConsoleLoginPage() {
@@ -50,7 +50,7 @@ export default async function ConsoleLoginPage() {
             <Brandmark />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Masuk sebagai superadmin</h1>
-          <p className="mt-1.5 text-sm leading-6 text-slate-600">Pakai akun pengelola jaringan. Akun admin brand tidak berlaku di sini.</p>
+          <p className="mt-1.5 text-sm leading-6 text-slate-600">Pakai akun pengelola jaringan. Akun admin portal tidak berlaku di sini.</p>
           {expired && (
             <Notice tone="warning" className="mt-5">Sesi kamu sudah berakhir. Silakan masuk lagi.</Notice>
           )}

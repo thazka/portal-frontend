@@ -87,7 +87,7 @@ export interface MediaPage {
 
 export const ROLE_LABEL: Record<Role, string> = {
   SUPER_ADMIN: "Super admin",
-  BRAND_ADMIN: "Admin brand",
+  BRAND_ADMIN: "Admin portal",
   EDITOR: "Editor",
   AUTHOR: "Penulis",
 };

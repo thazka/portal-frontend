@@ -261,12 +261,12 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
     known = new Set((await consoleApi.brands(token)).map((b) => b.slug));
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) redirect("/login");
-    return { error: "Gagal memuat daftar brand. Coba lagi sebentar." };
+    return { error: "Gagal memuat daftar portal. Coba lagi sebentar." };
   }
   const results: PublishResult[] = [];
   for (const item of items) {
     if (!known.has(item.brand)) {
-      results.push({ brand: item.brand, ok: false, message: "Brand tidak dikenal." });
+      results.push({ brand: item.brand, ok: false, message: "Portal tidak dikenal." });
       continue;
     }
     results.push(await publishOne(token, item, status));
@@ -277,7 +277,7 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
 /** Copies a story's picture into a brand's library, so it can be used as the cover. */
 export async function materialCoverAction(brand: string, id: string): Promise<{ url?: string; error?: string }> {
   const { token } = await requireConsole();
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(brand)) return { error: "Brand tidak dikenal." };
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(brand)) return { error: "Portal tidak dikenal." };
   try {
     const file = await consoleApi.materialImage(token, id);
     return { url: (await consoleApi.uploadMedia(brand, token, file)).url };

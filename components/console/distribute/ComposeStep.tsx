@@ -96,7 +96,7 @@ export function ComposeStep({
             <div>
               <span className={labelClass}>Isi berita</span>
               <p className="mb-2 text-xs leading-5 text-slate-500">
-                Gambar yang disisipkan masuk ke pustaka brand pertama yang dipilih, lalu disalin saat disimpan.
+                Gambar yang disisipkan masuk ke pustaka portal pertama yang dipilih, lalu disalin saat disimpan.
               </p>
               <RichEditor initial={initial?.body} invalid={!!problem?.fields?.body} />
               {problem?.fields?.body && <p className={errorClass}>{problem.fields.body}</p>}
@@ -160,10 +160,10 @@ export function ComposeStep({
                 <select id="position-mode" value={positionMode} onChange={(e) => onPositionMode(e.target.value as PositionMode)} className={fieldClass}>
                   <option value="ai">AI memilih: pilihan atau biasa</option>
                   {POSITIONS.map((p) => (
-                    <option key={p.value} value={p.value}>{p.label} di semua brand</option>
+                    <option key={p.value} value={p.value}>{p.label} di semua portal</option>
                   ))}
                 </select>
-                <p className="mt-1.5 text-xs text-slate-500">Bisa diubah per brand di langkah Periksa.</p>
+                <p className="mt-1.5 text-xs text-slate-500">Bisa diubah per portal di langkah Periksa.</p>
               </div>
             </div>
 
@@ -172,7 +172,7 @@ export function ComposeStep({
                 {pending ? "AI sedang menulis…" : chosen.length ? `Buat ${chosen.length} versi` : "Buat versi"}
               </button>
               <p role="status" className="mt-2 text-center text-xs text-slate-500">
-                {pending ? "Bisa memakan waktu hingga satu menit." : chosen.length === 0 ? "Pilih minimal satu brand." : "Belum ada yang diterbitkan di langkah ini."}
+                {pending ? "Bisa memakan waktu hingga satu menit." : chosen.length === 0 ? "Pilih minimal satu portal." : "Belum ada yang diterbitkan di langkah ini."}
               </p>
             </div>
           </aside>

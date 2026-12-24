@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DomainBadge } from "@/components/console/DomainBadge";
-import { AddCategoryForm, AddDomainForm, CategoryRow, DomainActions, ProfileForm, StatusButton } from "@/components/console/SiteForms";
+import { addCategoryAction, deleteCategoryAction, moveCategoryAction, renameCategoryAction } from "@/app/console/(auth)/portal/actions";
+import { AddDomainForm, DomainActions, ProfileForm, StatusButton } from "@/components/console/SiteForms";
+import { CategoryManager } from "@/components/ui/CategoryManager";
 import { linkClass } from "@/components/ui/styles";
 import { Badge, Notice, PageHeader, Panel } from "@/components/ui/ui";
 import { ApiError } from "@/lib/admin/api";
@@ -53,12 +55,15 @@ export default async function SitePage({ params, searchParams }: PageProps<"/con
         </Panel>
 
         <Panel title="Kategori" description="Urutan di sini jadi urutan menu situs. Kategori yang masih dipakai artikel tidak bisa dihapus." className="xl:col-span-2">
-          <ul className="divide-y divide-slate-100">
-            {site.categories.map((c, i) => (
-              <CategoryRow key={c.slug} slug={site.slug} category={c} first={i === 0} last={i === site.categories.length - 1} only={site.categories.length === 1} />
-            ))}
-          </ul>
-          <AddCategoryForm slug={site.slug} />
+          <CategoryManager
+            categories={site.categories}
+            actions={{
+              add: addCategoryAction.bind(null, site.slug),
+              rename: renameCategoryAction.bind(null, site.slug),
+              move: moveCategoryAction.bind(null, site.slug),
+              remove: deleteCategoryAction.bind(null, site.slug),
+            }}
+          />
         </Panel>
       </div>
     </main>

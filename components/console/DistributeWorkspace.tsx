@@ -95,7 +95,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
     () =>
       Object.fromEntries(
         Object.entries(drafts).map(([brand, d]) => {
-          const extra = similar === "failed" ? ["Kemiripan antar brand gagal diperiksa. Bandingkan secara manual."] : (similar[brand] ?? []);
+          const extra = similar === "failed" ? ["Kemiripan antar portal gagal diperiksa. Bandingkan secara manual."] : (similar[brand] ?? []);
           return [brand, extra.length ? { ...d, warnings: [...d.warnings, ...extra] } : d];
         }),
       ),

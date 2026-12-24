@@ -68,7 +68,7 @@ export default async function OverviewPage() {
           brands.length > 0 && (
             <Link href="/distribute" className={buttonClass("primary")}>
               <Icon name="sparkles" />
-              Tulis untuk banyak brand
+              Tulis berita
             </Link>
           )
         }

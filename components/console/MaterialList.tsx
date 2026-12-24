@@ -165,7 +165,7 @@ export function MaterialList({ filter, result, failed }: { filter: MaterialFilte
                           </div>
                           <Link href={`/distribute?bahan=${encodeURIComponent(m.id)}`} prefetch={false} className={buttonClass("secondary", "sm")}>
                             <Icon name="sparkles" />
-                            Tulis untuk brand
+                            Tulis berita
                           </Link>
                         </div>
                       </li>

@@ -7,7 +7,7 @@ import { materialBody } from "@/lib/console/materials";
 import { requireConsole } from "@/lib/console/session";
 import { siteOrigin } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Tulis untuk banyak brand · Konsol" };
+export const metadata: Metadata = { title: "Tulis berita · Konsol" };
 
 export default async function DistributePage({ searchParams }: { searchParams: Promise<{ bahan?: string }> }) {
   const { token } = await requireConsole();
@@ -17,7 +17,7 @@ export default async function DistributePage({ searchParams }: { searchParams: P
   const material = bahan
     ? await consoleApi.material(token, bahan).catch((error: unknown) => {
         if (!(error instanceof ApiError)) throw error;
-        problem = error.status === 429 ? error.message : "Berita tidak bisa diambil. Kembali ke Bahan berita lalu coba lagi.";
+        problem = error.status === 429 ? error.message : "Berita tidak bisa diambil. Kembali ke Sumber berita lalu coba lagi.";
         return null;
       })
     : null;
@@ -27,8 +27,8 @@ export default async function DistributePage({ searchParams }: { searchParams: P
   return (
     <main>
       <PageHeader
-        title="Tulis untuk banyak brand"
-        description="Tulis beritanya sekali. AI membuat versi berbeda untuk tiap brand dengan fakta yang sama. Periksa hasilnya, lalu simpan sebagai draf atau terbitkan."
+        title="Tulis berita"
+        description="Tulis beritanya sekali. AI membuat versi berbeda untuk tiap portal dengan fakta yang sama. Periksa hasilnya, lalu simpan sebagai draf atau terbitkan."
       />
       {problem && <Notice tone="danger" className="mb-4">{problem}</Notice>}
       <DistributeWorkspace

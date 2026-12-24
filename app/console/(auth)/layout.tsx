@@ -8,11 +8,11 @@ import { requireConsole } from "@/lib/console/session";
 
 const NAV: NavItem[] = [
   { href: "/", label: "Ringkasan", icon: "grid" },
-  { href: "/bahan", label: "Bahan berita", icon: "articles" },
-  { href: "/distribute", label: "Tulis untuk banyak brand", icon: "sparkles" },
-  { href: "/kalender", label: "Kalender publikasi", icon: "calendar" },
+  { href: "/bahan", label: "Sumber berita", icon: "articles" },
+  { href: "/distribute", label: "Tulis berita", icon: "sparkles" },
+  { href: "/kalender", label: "Kalender", icon: "calendar" },
   { href: "/laporan", label: "Laporan", icon: "download" },
-  { href: "/portal", label: "Portal & domain", icon: "globe" },
+  { href: "/portal", label: "Portal", icon: "globe" },
 ];
 
 const SIDEBAR_COOKIE = "console_sidebar";

@@ -27,7 +27,7 @@ export function BrandPicker({
   return (
     <fieldset>
       <legend className={`${labelClass} flex w-full justify-between gap-2`}>
-        Brand tujuan
+        Portal tujuan
         <span className="font-normal tabular-nums text-slate-500">
           {chosen.length}/{MAX_BRANDS}
         </span>
@@ -42,12 +42,12 @@ export function BrandPicker({
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
           placeholder="Cari nama atau domain"
-          aria-label="Cari brand"
+          aria-label="Cari portal"
           className={fieldClass}
         />
       )}
       {list.length === 0 ? (
-        <p role="status" className="mt-2 text-sm text-slate-600">Tidak ada brand yang cocok.</p>
+        <p role="status" className="mt-2 text-sm text-slate-600">Tidak ada portal yang cocok.</p>
       ) : (
         <ul className="relative mt-2 max-h-64 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
           {list.map((b) => {
@@ -66,7 +66,7 @@ export function BrandPicker({
           })}
         </ul>
       )}
-      {found.length > SHOWN && <p className="mt-1.5 text-xs text-slate-500">{found.length - SHOWN} brand lain. Ketik untuk mencari.</p>}
+      {found.length > SHOWN && <p className="mt-1.5 text-xs text-slate-500">{found.length - SHOWN} portal lain. Ketik untuk mencari.</p>}
       {error && <p className={errorClass}>{error}</p>}
     </fieldset>
   );

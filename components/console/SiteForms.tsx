@@ -5,14 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import {
-  addCategoryAction,
   addDomainAction,
   createSiteAction,
-  deleteCategoryAction,
-  moveCategoryAction,
   primaryDomainAction,
   removeDomainAction,
-  renameCategoryAction,
   setStatusAction,
   updateSiteAction,
   type SiteState,
@@ -23,7 +19,7 @@ import { Icon } from "@/components/ui/icons";
 import { buttonClass, errorClass, fieldClass, hintClass, labelClass } from "@/components/ui/styles";
 import { Stepper } from "@/components/ui/Stepper";
 import { Notice, Panel } from "@/components/ui/ui";
-import type { Site, SiteCategory } from "@/lib/console/sites";
+import type { Site } from "@/lib/console/sites";
 import { THEME_CATALOG } from "@/themes/catalog";
 
 /** A form that keeps what was typed when the answer is a refusal (a plain form action would clear it). */
@@ -328,49 +324,6 @@ export function AddDomainForm({ slug }: { slug: string }) {
         <label className={`${labelClass} min-w-52 flex-1`}>
           Tambah domain
           <input name="host" required placeholder="www.radargunbat.com" autoCapitalize="none" spellCheck={false} className={fieldClass} />
-        </label>
-        <button type="submit" disabled={pending} className={buttonClass("secondary")}>Tambah</button>
-      </div>
-      {state.error && <p role="alert" className={errorClass}>{state.error}</p>}
-    </form>
-  );
-}
-
-export function CategoryRow({ slug, category, first, last, only }: { slug: string; category: SiteCategory; first: boolean; last: boolean; only: boolean }) {
-  const { state, pending, form } = useSiteForm(renameCategoryAction.bind(null, slug, category.slug));
-  const [name, setName] = useState(category.name);
-  const used = category.articles > 0;
-  return (
-    <li className="flex flex-wrap items-center gap-2 py-2">
-      <form {...form} className="flex min-w-52 flex-1 items-center gap-2">
-        <input name="name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label={`Nama kategori ${category.name}`} className={`${fieldClass} mt-0!`} />
-        {name.trim() !== category.name && <button type="submit" disabled={pending} className={buttonClass("primary", "sm")}>Simpan</button>}
-      </form>
-      <span className="w-20 text-right text-xs tabular-nums text-slate-500">{category.articles} artikel</span>
-      <Act run={() => moveCategoryAction(slug, category.slug, "up")} disabled={first} label={`Naikkan ${category.name}`}>↑</Act>
-      <Act run={() => moveCategoryAction(slug, category.slug, "down")} disabled={last} label={`Turunkan ${category.name}`}>↓</Act>
-      <Act
-        run={() => deleteCategoryAction(slug, category.slug)}
-        variant="danger"
-        disabled={used || only}
-        label={used ? "Masih dipakai artikel" : only ? "Portal harus punya satu kategori" : `Hapus ${category.name}`}
-        confirm={`Hapus kategori ${category.name}?`}
-      >
-        Hapus
-      </Act>
-      {state.error && <span role="alert" className="basis-full text-sm text-red-700">{state.error}</span>}
-    </li>
-  );
-}
-
-export function AddCategoryForm({ slug }: { slug: string }) {
-  const { state, pending, form } = useSiteForm(addCategoryAction.bind(null, slug), { clear: true });
-  return (
-    <form {...form}>
-      <div className="flex flex-wrap items-end gap-2">
-        <label className={`${labelClass} min-w-52 flex-1`}>
-          Tambah kategori
-          <input name="name" required maxLength={60} className={fieldClass} />
         </label>
         <button type="submit" disabled={pending} className={buttonClass("secondary")}>Tambah</button>
       </div>

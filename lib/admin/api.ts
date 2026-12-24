@@ -75,6 +75,15 @@ export const adminApi = {
   deleteMedia: (site: string, token: string, id: string) =>
     api<void>("DELETE", `${base(site)}/admin/media/${encodeURIComponent(id)}`, { token }),
 
+  listCategories: (site: string, token: string) =>
+    api<{ items: { slug: string; name: string; articles: number }[] }>("GET", `${base(site)}/admin/categories`, { token }),
+  addCategory: (site: string, token: string, name: string) =>
+    api<void>("POST", `${base(site)}/admin/categories`, { token, body: { name } }),
+  changeCategory: (site: string, token: string, category: string, body: { name: string } | { move: "up" | "down" }) =>
+    api<void>("PATCH", `${base(site)}/admin/categories/${encodeURIComponent(category)}`, { token, body }),
+  deleteCategory: (site: string, token: string, category: string) =>
+    api<void>("DELETE", `${base(site)}/admin/categories/${encodeURIComponent(category)}`, { token }),
+
   listUsers: (site: string, token: string) =>
     api<{ items: Member[] }>("GET", `${base(site)}/admin/users`, { token }),
   createUser: (site: string, token: string, body: unknown) =>

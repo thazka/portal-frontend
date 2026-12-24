@@ -1,8 +1,11 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError, adminApi } from "@/lib/admin/api";
+import type { CategoryState } from "@/components/ui/CategoryManager";
+import { tags } from "@/lib/api";
 import { refreshPublic } from "@/lib/admin/revalidate";
 import { ADMIN_PATH, SESSION_COOKIE, currentSite, requireSession, sessionCookieOptions } from "@/lib/admin/session";
 import { positionFlags, type Position } from "@/lib/position";
@@ -170,6 +173,44 @@ export async function deleteArticleAction(form: FormData): Promise<void> {
   redirect(`${ADMIN_PATH}?notice=deleted`);
 }
 
+// ---------------------------------------------------------------- categories
+
+/** Runs one category change on the portal of this host, then refreshes its public menu and pages. */
+async function changeCategories(run: (site: string, token: string) => Promise<unknown>): Promise<CategoryState> {
+  const site = await currentSite();
+  const { token } = await requireSession(site);
+  try {
+    await run(site, token);
+  } catch (e) {
+    if (e instanceof ApiError) {
+      if (e.status === 401) redirect(`${ADMIN_PATH}/login`);
+      if (e.status === 422) return { error: Object.values(e.fields)[0] };
+      if (e.status < 500) return { error: e.message };
+    }
+    console.error("category change failed", e);
+    return { error: "Layanan sedang bermasalah. Coba lagi sebentar." };
+  }
+  updateTag(tags.brand(site));
+  updateTag(tags.list(site));
+  return { ok: true };
+}
+
+export async function addCategoryAction(_prev: CategoryState, form: FormData): Promise<CategoryState> {
+  return changeCategories((site, token) => adminApi.addCategory(site, token, str(form.get("name"))));
+}
+
+export async function renameCategoryAction(category: string, _prev: CategoryState, form: FormData): Promise<CategoryState> {
+  return changeCategories((site, token) => adminApi.changeCategory(site, token, category, { name: str(form.get("name")) }));
+}
+
+export async function moveCategoryAction(category: string, move: "up" | "down"): Promise<CategoryState> {
+  return changeCategories((site, token) => adminApi.changeCategory(site, token, category, { move }));
+}
+
+export async function deleteCategoryAction(category: string): Promise<CategoryState> {
+  return changeCategories((site, token) => adminApi.deleteCategory(site, token, category));
+}
+
 // ---------------------------------------------------------------- media
 
 export async function deleteMediaAction(form: FormData): Promise<void> {
@@ -194,7 +235,7 @@ function mapUserError(e: unknown, values: Record<string, string>): FormState {
   if (e instanceof ApiError) {
     if (e.status === 401) redirect(`${ADMIN_PATH}/login`);
     if (e.status === 403) return { values, error: "Anda tidak punya izin untuk tindakan ini." };
-    if (e.status === 409) return { values, error: "Brand harus punya sedikitnya satu admin aktif." };
+    if (e.status === 409) return { values, error: "Portal harus punya sedikitnya satu admin aktif." };
     if (e.status === 422) return { values, fields: e.fields, error: "Periksa kembali isian yang ditandai." };
     if (e.status === 429) return { values, error: "Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi." };
   }

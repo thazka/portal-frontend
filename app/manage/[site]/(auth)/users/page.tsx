@@ -16,7 +16,7 @@ const NOTICES: Record<string, string> = {
   created: "Pengguna ditambahkan.",
   updated: "Perubahan disimpan.",
   password: "Kata sandi diatur ulang. Sesi pengguna itu telah keluar.",
-  "last-admin": "Tidak bisa: brand harus punya sedikitnya satu admin aktif.",
+  "last-admin": "Tidak bisa: portal harus punya sedikitnya satu admin aktif.",
   denied: "Pengguna tidak ditemukan atau Anda tidak berhak mengubahnya.",
 };
 
@@ -36,7 +36,7 @@ export default async function UsersPage({
 
   return (
     <main>
-      <PageHeader title="Pengguna" description="Orang yang bisa masuk ke admin brand ini." />
+      <PageHeader title="Pengguna" description="Orang yang bisa masuk ke admin portal ini." />
 
       {sp.notice && NOTICES[sp.notice] && (
         <Notice tone={sp.notice === "last-admin" || sp.notice === "denied" ? "danger" : "success"} className="mb-4">{NOTICES[sp.notice]}</Notice>

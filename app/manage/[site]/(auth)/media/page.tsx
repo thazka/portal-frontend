@@ -32,7 +32,7 @@ export default async function MediaPage({
     <main>
       <PageHeader
         title="Gambar"
-        description="Pustaka gambar brand ini. Gambar yang dihapus juga hilang dari artikel yang memakainya."
+        description="Pustaka gambar portal ini. Gambar yang dihapus juga hilang dari artikel yang memakainya."
         actions={<MediaUploader />}
       />
 

@@ -88,7 +88,7 @@ export function ReviewStep({
     <div>
       <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className={`${cardClass} overflow-hidden lg:sticky lg:top-20`}>
-          <ul aria-label="Versi per brand" className="relative max-h-80 divide-y divide-slate-100 overflow-y-auto lg:max-h-[55dvh]">
+          <ul aria-label="Versi per portal" className="relative max-h-80 divide-y divide-slate-100 overflow-y-auto lg:max-h-[55dvh]">
             {order.map((slug) => {
               const status = statusOf(slug);
               return (
@@ -153,7 +153,7 @@ export function ReviewStep({
             </Notice>
           ) : (
             <fieldset disabled={locked} className="mt-3 space-y-4">
-              {locked && <Notice tone="success">Versi ini sudah tersimpan. Ubah lewat admin brand.</Notice>}
+              {locked && <Notice tone="success">Versi ini sudah tersimpan. Ubah lewat admin portal.</Notice>}
               {draft.warnings.length > 0 && (
                 <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
                   {draft.warnings.map((w, i) => (
@@ -210,7 +210,7 @@ export function ReviewStep({
                 <div className="mt-2">
                   <ReadabilityNote body={draft.body} />
                 </div>
-                <p className="mt-2 text-xs text-slate-500">Untuk menyunting isi, simpan sebagai draf lalu buka artikelnya di admin brand.</p>
+                <p className="mt-2 text-xs text-slate-500">Untuk menyunting isi, simpan sebagai draf lalu buka artikelnya di admin portal.</p>
               </div>
             </fieldset>
           )}

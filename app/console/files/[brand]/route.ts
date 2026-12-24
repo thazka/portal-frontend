@@ -79,7 +79,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ brand: str
         415: "Hanya gambar JPEG, PNG, GIF, atau WebP yang diterima.",
         422: "File bukan gambar yang valid.",
         401: "Sesi berakhir. Masuk lagi.",
-        404: "Brand tidak ditemukan.",
+        404: "Portal tidak ditemukan.",
       };
       return NextResponse.json({ error: msg[e.status] ?? "Gagal mengunggah gambar." }, { status: e.status, headers: noStore });
     }

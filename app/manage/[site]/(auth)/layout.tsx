@@ -19,7 +19,12 @@ export default async function AuthedLayout({
   const nav: NavItem[] = [
     { href: ADMIN_PATH, label: "Artikel", icon: "articles", match: [`${ADMIN_PATH}/articles`] },
     { href: `${ADMIN_PATH}/media`, label: "Gambar", icon: "image" },
-    ...(user.role === "BRAND_ADMIN" ? [{ href: `${ADMIN_PATH}/users`, label: "Pengguna", icon: "users" } satisfies NavItem] : []),
+    ...(user.role === "BRAND_ADMIN"
+      ? ([
+          { href: `${ADMIN_PATH}/kategori`, label: "Kategori", icon: "tag" },
+          { href: `${ADMIN_PATH}/users`, label: "Pengguna", icon: "users" },
+        ] satisfies NavItem[])
+      : []),
     { href: `${ADMIN_PATH}/account`, label: "Akun", icon: "user" },
   ];
 

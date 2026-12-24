@@ -9,7 +9,7 @@ import { dayLabel, monthGrid, monthLabel, parseDay, parseMonth, shiftMonth, toda
 import { requireConsole } from "@/lib/console/session";
 import { siteOrigin } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Kalender publikasi · Konsol" };
+export const metadata: Metadata = { title: "Kalender · Konsol" };
 
 const clock = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 const ALL = "semua";
@@ -46,7 +46,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <main>
-      <PageHeader title="Kalender publikasi" description="Artikel yang sudah terbit dan yang terjadwal di semua portal. Waktu dalam WIB." />
+      <PageHeader title="Kalender" description="Artikel yang sudah terbit dan yang terjadwal di semua portal. Waktu dalam WIB." />
 
       {/* No overflow-hidden here: it would cut the filter's list off. */}
       <section className={cardClass}>
