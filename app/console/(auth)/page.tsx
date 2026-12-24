@@ -80,7 +80,7 @@ export default async function OverviewPage() {
       {troubled > 0 && (
         <Notice tone="warning" className="mb-4">
           {troubled} domain perlu perhatian (DNS atau sertifikat SSL).{" "}
-          <Link href="/portal?masalah=1" className={linkClass}>Lihat</Link>
+          <Link href="/portal?tab=masalah" className={linkClass}>Lihat</Link>
         </Notice>
       )}
 
