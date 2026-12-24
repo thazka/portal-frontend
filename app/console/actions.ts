@@ -73,7 +73,7 @@ export async function regenerateAction(
 ): Promise<{ variant?: Variant; categories?: { slug: string; name: string }[]; error?: string }> {
   const { token } = await requireConsole();
   // Arguments of a server action come from the browser: check their shape, not just their TypeScript type.
-  const optional = [source?.note, source?.sourceLabel, source?.sourceUrl];
+  const optional = [source?.note];
   if (
     typeof brand !== "string" || !SLUG.test(brand) || typeof source?.title !== "string" ||
     optional.some((v) => v !== undefined && typeof v !== "string") || !parseDoc(JSON.stringify(source.body) ?? "")
@@ -86,8 +86,6 @@ export async function regenerateAction(
       body: source.body,
       brands: [brand],
       note: source.note || undefined,
-      sourceLabel: source.sourceLabel || undefined,
-      sourceUrl: source.sourceUrl || undefined,
     });
     if (res.variants[0]) return { variant: res.variants[0], categories: await consoleApi.categories(token, brand).catch(() => []) };
     return { error: res.failures[0]?.message ?? "Gagal menulis ulang." };
@@ -122,6 +120,9 @@ export interface PublishItem {
   title: string;
   excerpt: string;
   keywords: string[];
+  sourceName: string;
+  sourceUrl: string;
+  coverCredit: string;
   body: Record<string, unknown>;
   categorySlug: string;
   authorName: string;
@@ -188,6 +189,9 @@ async function publishOne(token: string, item: PublishItem, status: "DRAFT" | "P
       title: item.title,
       excerpt: item.excerpt,
       keywords: item.keywords,
+      sourceName: item.sourceName,
+      sourceUrl: item.sourceUrl,
+      coverCredit: item.coverCredit,
       body,
       categorySlug: item.categorySlug,
       authorName: item.authorName,
@@ -235,7 +239,7 @@ export async function publishAction(_prev: PublishState, form: FormData): Promis
     if (!Array.isArray(items) || items.length === 0 || items.length > 6) throw new Error("items");
     if (new Set(items.map((i) => i?.brand)).size !== items.length) throw new Error("duplicate brand");
     for (const i of items) {
-      const texts = [i?.brand, i?.title, i?.excerpt, i?.categorySlug, i?.authorName];
+      const texts = [i?.brand, i?.title, i?.excerpt, i?.categorySlug, i?.authorName, i?.sourceName, i?.sourceUrl, i?.coverCredit];
       if (!Array.isArray(i.keywords) || i.keywords.some((k) => typeof k !== "string")) throw new Error("keywords");
       if (texts.some((v) => typeof v !== "string") || !parseDoc(JSON.stringify(i.body) ?? "")) throw new Error("item");
       if (i.coverImageUrl !== undefined && i.coverImageUrl !== "" && !OWN_MEDIA.test(i.coverImageUrl)) throw new Error("cover");

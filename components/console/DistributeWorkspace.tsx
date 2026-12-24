@@ -33,6 +33,9 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
   const [chosen, setChosen] = useState<string[]>([]);
   // One cover for every site; saving copies it into each brand's library. Empty means "first image of the story".
   const [cover, setCover] = useState("");
+  // Set only when the cover is the source story's own picture.
+  const [coverCredit, setCoverCredit] = useState("");
+  const origin = { source: initial?.source, coverCredit };
   const [positionMode, setPositionMode] = useState<PositionMode>("ai");
 
   // The run in progress: what was sent, who is still being written, and why it could not start.
@@ -183,7 +186,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
       await readLines<RewriteEvent>(res.body, (event) => {
         if (event.type === "variant") {
           const { variant, categories } = event;
-          setDrafts((cur) => ({ ...cur, [variant.brand]: toDraft(variant, nameOf(variant.brand), categories, positionMode) }));
+          setDrafts((cur) => ({ ...cur, [variant.brand]: toDraft(variant, nameOf(variant.brand), categories, positionMode, origin) }));
           setBodies((cur) => ({ ...cur, [variant.brand]: variant.body }));
           arrived(variant.brand);
           // Open the first one that is ready, unless the editor already chose what to look at.
@@ -223,7 +226,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
       }
       setDrafts((cur) => {
         const before = cur[brand];
-        const next = toDraft(variant, nameOf(brand), before?.categories ?? res.categories ?? [], positionMode);
+        const next = toDraft(variant, nameOf(brand), before?.categories ?? res.categories ?? [], positionMode, origin);
         // What the editor already decided stays.
         return { ...cur, [brand]: before ? { ...next, categorySlug: before.categorySlug, authorName: before.authorName, position: before.position } : next };
       });
@@ -242,7 +245,7 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
       .filter((brand) => drafts[brand] && !saved[brand])
       .map((brand) => {
         const d = drafts[brand];
-        return { brand, title: d.title, excerpt: d.excerpt, keywords: d.keywords, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position), publishedAt: times?.[brand] };
+        return { brand, title: d.title, excerpt: d.excerpt, keywords: d.keywords, sourceName: d.sourceName, sourceUrl: d.sourceUrl, coverCredit: d.coverCredit, body: d.body, categorySlug: d.categorySlug, authorName: d.authorName, coverImageUrl: cover, ...positionFlags(d.position), publishedAt: times?.[brand] };
       });
     if (items.length === 0 || publishing) return;
     const data = new FormData();
@@ -266,7 +269,10 @@ function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initi
         title={title}
         onTitle={setTitle}
         cover={cover}
-        onCover={setCover}
+        onCover={(url, credit = "") => {
+          setCover(url);
+          setCoverCredit(credit);
+        }}
         positionMode={positionMode}
         onPositionMode={setPositionMode}
         problem={problem}

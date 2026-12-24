@@ -35,8 +35,6 @@ export interface RewriteRequest {
   body: unknown;
   brands: string[];
   note?: string;
-  sourceLabel?: string;
-  sourceUrl?: string;
 }
 
 const brandPath = (slug: string) => `/v1/brands/${encodeURIComponent(slug)}`;

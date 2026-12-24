@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdSlot } from "@/components/base/AdSlot";
 import { ArticleBody } from "@/components/base/ArticleBody";
+import { ArticleCredit } from "@/components/base/ArticleCredit";
 import { CategoryBadge, DateMeta, StackCard } from "@/components/base/cards";
 import { ArticleCover } from "@/components/base/ArticleCover";
 import { ShareLinks } from "@/components/base/ShareLinks";
@@ -40,6 +41,7 @@ export function ArticlePage({ brand, article, related }: ArticleProps) {
         <ArticleCover src={article.coverImageUrl} seed={article.slug} art="a" alt={article.title} sizes="(min-width: 768px) 768px, 100vw" radius="rounded-sm" />
 
         <ArticleBody body={article.body} className="mt-8" />
+        <ArticleCredit article={article} />
         <AdSlot size="leaderboard" className="mt-10" />
       </article>
 

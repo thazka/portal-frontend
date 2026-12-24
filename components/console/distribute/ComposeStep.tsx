@@ -39,7 +39,7 @@ export function ComposeStep({
   title: string;
   onTitle: (value: string) => void;
   cover: string;
-  onCover: (url: string) => void;
+  onCover: (url: string, credit?: string) => void;
   positionMode: PositionMode;
   onPositionMode: (mode: PositionMode) => void;
   problem: RewriteProblem | null;
@@ -59,7 +59,7 @@ export function ComposeStep({
     setCopyError("");
     startCopy(async () => {
       const res = await materialCoverAction(library, id);
-      if (res.url) onCover(res.url);
+      if (res.url) onCover(res.url, initial?.source?.name);
       else setCopyError(res.error ?? "Foto tidak bisa diambil.");
     });
   }

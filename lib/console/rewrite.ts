@@ -7,8 +7,6 @@ export interface RewritePayload {
   body: Record<string, unknown>;
   brands: string[];
   note?: string;
-  sourceLabel?: string;
-  sourceUrl?: string;
 }
 
 /** One line of the streamed answer. */

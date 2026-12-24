@@ -36,8 +36,6 @@ function parsePayload(raw: string): RewritePayload | null {
       body: d.body,
       brands: d.brands,
       note: text(d.note) || undefined,
-      sourceLabel: text(d.sourceLabel) || undefined,
-      sourceUrl: text(d.sourceUrl) || undefined,
     };
   } catch {
     return null;

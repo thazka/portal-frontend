@@ -71,7 +71,7 @@ function parseBody(raw: string): Record<string, unknown> | null {
   }
 }
 
-const ARTICLE_FIELDS = ["title", "slug", "excerpt", "categorySlug", "coverImageUrl", "authorName", "status", "publishedAt"] as const;
+const ARTICLE_FIELDS = ["title", "slug", "excerpt", "categorySlug", "coverImageUrl", "authorName", "status", "publishedAt", "sourceName", "sourceUrl", "coverCredit"] as const;
 
 export async function saveArticleAction(_prev: FormState, form: FormData): Promise<FormState> {
   const site = await currentSite();
@@ -92,6 +92,9 @@ export async function saveArticleAction(_prev: FormState, form: FormData): Promi
     title: values.title,
     slug: values.slug,
     excerpt: values.excerpt,
+    sourceName: values.sourceName,
+    sourceUrl: values.sourceUrl,
+    coverCredit: values.coverCredit,
     keywords: values.keywords.split("\n").filter((k) => k.trim()),
     categorySlug: values.categorySlug,
     coverImageUrl: values.coverImageUrl,

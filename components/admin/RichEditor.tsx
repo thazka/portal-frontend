@@ -1,5 +1,3 @@
-"use client";
-
 import Highlight from "@tiptap/extension-highlight";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -37,7 +35,12 @@ const Sep = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-300
  * The article editor. Its content leaves the editor as a ProseMirror JSON document and is attached to the
  * form as field `body` at submit time (the `formdata` event), so React's form reset never loses it.
  */
-export function RichEditor({ initial, invalid, describedBy }: { initial: ArticleBodyData | undefined; invalid?: boolean; describedBy?: string }) {
+export function RichEditor({ initial, invalid, describedBy, onChange }: {
+  initial: ArticleBodyData | undefined;
+  invalid?: boolean;
+  describedBy?: string;
+  onChange?: (body: ArticleBodyData) => void;
+}) {
   const formRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<null | "link" | "image" | "youtube" | "table">(null);
   const [linkUrl, setLinkUrl] = useState("");
@@ -48,6 +51,7 @@ export function RichEditor({ initial, invalid, describedBy }: { initial: Article
   const editor = useEditor({
     immediatelyRender: false, // the page is server rendered; the editor mounts on the client
     content: toDoc(initial),
+    onUpdate: ({ editor: e }: { editor: { getJSON: () => object } }) => onChange?.(e.getJSON() as ArticleBodyData),
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3, 4] },

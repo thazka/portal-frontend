@@ -23,6 +23,9 @@ export interface AdminArticle {
   categorySlug: string;
   categoryName: string;
   keywords: string[];
+  sourceName: string;
+  sourceUrl: string;
+  coverCredit: string;
   authorId?: string;
   authorName: string;
   featured: boolean;

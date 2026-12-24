@@ -22,7 +22,7 @@ export default async function DistributePage({ searchParams }: { searchParams: P
       })
     : null;
   const initial = material
-    ? { title: material.title, body: materialBody(material.paragraphs ?? []), photo: material.image ? { id: material.id, url: material.image } : undefined }
+    ? { title: material.title, body: materialBody(material.paragraphs ?? []), photo: material.image ? { id: material.id, url: material.image } : undefined, source: { name: material.source.slice(0, 100), url: material.url.length <= 500 ? material.url : "" } }
     : undefined;
   return (
     <main>

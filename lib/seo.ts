@@ -78,6 +78,7 @@ export function articleJsonLd(brand: Brand, article: Article) {
     ...(article.keywords?.length ? { keywords: article.keywords } : {}),
     author: { "@type": "Person", name: article.authorName },
     publisher: organization(brand),
+    ...(article.sourceUrl ? { isBasedOn: article.sourceUrl } : {}),
     ...(article.coverImageUrl ? { image: [absoluteUrl(brand, article.coverImageUrl)] } : {}),
   };
 }

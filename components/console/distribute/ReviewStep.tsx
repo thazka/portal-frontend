@@ -7,6 +7,7 @@ import { missing, type Category, type DistributeBrand, type Draft, type Saved } 
 import { PositionField } from "@/components/base/PositionField";
 import { SchedulePanel, type Schedule } from "./SchedulePanel";
 import { TagInput } from "@/components/console/TagInput";
+import { ReadabilityNote } from "@/components/ui/ReadabilityNote";
 
 export interface Failure {
   brand: string;
@@ -192,11 +193,22 @@ export function ReviewStep({
                   <input id="v-author" value={draft.authorName} maxLength={100} onChange={(e) => onPatch(selected, { authorName: e.target.value })} className={fieldClass} />
                 </div>
               </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                {([["sourceName", "Nama sumber", 100], ["sourceUrl", "Tautan sumber", 500], ["coverCredit", "Kredit foto", 100]] as const).map(([field, label, max]) => (
+                  <div key={field}>
+                    <label htmlFor={`v-${field}`} className={labelClass}>{label}</label>
+                    <input id={`v-${field}`} value={draft[field]} maxLength={max} onChange={(e) => onPatch(selected, { [field]: e.target.value })} className={fieldClass} />
+                  </div>
+                ))}
+              </div>
               <PositionField name={`position-${selected}`} value={draft.position} onChange={(position) => onPatch(selected, { position })} note={draft.featuredReason ? `Saran AI untuk kotak Pilihan: ${draft.featuredReason}` : undefined} />
               <div>
                 <p className={labelClass}>Isi</p>
                 <div className="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 p-4">
                   <ArticleBody body={draft.body} />
+                </div>
+                <div className="mt-2">
+                  <ReadabilityNote body={draft.body} />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">Untuk menyunting isi, simpan sebagai draf lalu buka artikelnya di admin brand.</p>
               </div>

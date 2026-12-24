@@ -64,6 +64,9 @@ export interface ArticleSummary {
 
 export interface Article extends ArticleSummary {
   keywords?: string[];
+  sourceName?: string;
+  sourceUrl?: string;
+  coverCredit?: string;
   body: ArticleBodyData;
 }
 

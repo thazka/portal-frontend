@@ -12,6 +12,7 @@ import type { Category } from "@/types/api.types";
 import { PositionField } from "@/components/base/PositionField";
 import { positionOf, type Position } from "@/lib/position";
 import { TagInput } from "@/components/console/TagInput";
+import { ReadabilityNote } from "@/components/ui/ReadabilityNote";
 
 const initial: FormState = {};
 
@@ -48,6 +49,7 @@ export function ArticleForm({
   const err = state.fields ?? {};
 
   const [cover, setCover] = useState(v?.coverImageUrl ?? article?.coverImageUrl ?? "");
+  const [text, setText] = useState(article?.body);
   const [pickCover, setPickCover] = useState(false);
   const [status, setStatus] = useState(v?.status ?? article?.status ?? "DRAFT");
   // The browser's time zone is only known on the client, so the field is filled after mount.
@@ -77,7 +79,8 @@ export function ArticleForm({
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <span className={labelClass} id="body-label">Isi artikel</span>
             <div className="mt-1.5">
-              <RichEditor initial={article?.body} invalid={!!err.body} describedBy="body-err" />
+              <RichEditor initial={article?.body} invalid={!!err.body} describedBy="body-err" onChange={setText} />
+              <ReadabilityNote body={text} />
             </div>
             <FieldError id="body-err" message={err.body} />
           </div>
@@ -171,6 +174,17 @@ export function ArticleForm({
               </p>
               <FieldError id="slug-err" message={err.slug} />
             </div>
+          </Panel>
+
+          <Panel title="Sumber dan hak pakai" description="Tampil di bawah artikel. Kosongkan bila berita buatan sendiri.">
+            {([["sourceName", "Nama sumber", 100], ["sourceUrl", "Tautan sumber", 500], ["coverCredit", "Kredit foto sampul", 100]] as const).map(([name, label, max]) => (
+              <div key={name}>
+                <label htmlFor={name} className={labelClass}>{label}</label>
+                <input id={name} name={name} type={name === "sourceUrl" ? "url" : "text"} maxLength={max} defaultValue={v?.[name] ?? article?.[name]}
+                  aria-invalid={!!err[name]} aria-describedby={`${name}-err`} className={fieldClass} />
+                <FieldError id={`${name}-err`} message={err[name]} />
+              </div>
+            ))}
           </Panel>
 
           <Panel title="Gambar sampul">

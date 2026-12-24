@@ -18,6 +18,8 @@ export interface InitialStory {
   body: ArticleBodyData;
   /** The story's picture, if it has one: `id` names the material it belongs to. */
   photo?: { id: string; url: string };
+  /** Who published the story this one starts from. */
+  source?: { name: string; url: string };
 }
 
 export type Step = "compose" | "review" | "publish";
@@ -33,6 +35,9 @@ export interface Draft {
   title: string;
   excerpt: string;
   keywords: string[];
+  sourceName: string;
+  sourceUrl: string;
+  coverCredit: string;
   categorySlug: string;
   authorName: string;
   body: ArticleBodyData;
@@ -49,11 +54,20 @@ export interface Saved {
   publishedAt?: string;
 }
 
-export function toDraft(v: Variant, brandName: string, categories: Category[], mode: PositionMode): Draft {
+/** What a version inherits from the story it was written from. */
+export interface Origin {
+  source?: { name: string; url: string };
+  coverCredit: string;
+}
+
+export function toDraft(v: Variant, brandName: string, categories: Category[], mode: PositionMode, origin: Origin): Draft {
   return {
     title: v.title,
     excerpt: v.excerpt,
     keywords: v.keywords ?? [],
+    sourceName: origin.source?.name ?? "",
+    sourceUrl: origin.source?.url ?? "",
+    coverCredit: origin.coverCredit,
     categorySlug: categories[0]?.slug ?? "",
     authorName: `Redaksi ${brandName}`,
     body: v.body,
