@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
+import { materialCoverAction } from "@/app/console/actions";
 import { MediaEndpointProvider } from "@/components/admin/MediaEndpoint";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { RichEditor } from "@/components/admin/RichEditor";
@@ -9,7 +10,7 @@ import { Notice } from "@/components/ui/ui";
 import type { RewriteProblem } from "@/lib/console/rewrite";
 import { POSITIONS } from "@/lib/position";
 import { BrandPicker } from "./BrandPicker";
-import type { DistributeBrand, PositionMode } from "./model";
+import type { DistributeBrand, InitialStory, PositionMode } from "./model";
 
 /**
  * Step 1: the story on the left, the settings and the main button in a side panel that stays in view.
@@ -18,6 +19,7 @@ import type { DistributeBrand, PositionMode } from "./model";
 export function ComposeStep({
   hidden,
   brands,
+  initial,
   chosen,
   onToggleBrand,
   title,
@@ -33,6 +35,7 @@ export function ComposeStep({
 }: {
   hidden: boolean;
   brands: DistributeBrand[];
+  initial?: InitialStory;
   chosen: string[];
   onToggleBrand: (slug: string) => void;
   title: string;
@@ -48,12 +51,20 @@ export function ComposeStep({
   onSubmit: (data: FormData) => void;
 }) {
   const [note, setNote] = useState("");
-  const [cite, setCite] = useState(false);
-  const [sourceLabel, setSourceLabel] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
   const [pickCover, setPickCover] = useState(false);
+  const [copying, startCopy] = useTransition();
+  const [copyError, setCopyError] = useState("");
   // Images are uploaded into the first chosen brand's library; saving copies them into the others.
   const library = chosen[0] ?? brands[0]?.slug ?? "";
+
+  function usePhoto(id: string) {
+    setCopyError("");
+    startCopy(async () => {
+      const res = await materialCoverAction(library, id);
+      if (res.url) onCover(res.url);
+      else setCopyError(res.error ?? "Foto tidak bisa diambil.");
+    });
+  }
 
   function submit(e: FormEvent<HTMLFormElement>) {
     // Dialogs of the editor have their own forms, whose submit events bubble up to this one.
@@ -89,7 +100,7 @@ export function ComposeStep({
               <p className="mb-2 text-xs leading-5 text-slate-500">
                 Gambar yang disisipkan masuk ke pustaka brand pertama yang dipilih, lalu disalin saat disimpan.
               </p>
-              <RichEditor initial={undefined} invalid={!!problem?.fields?.body} />
+              <RichEditor initial={initial?.body} invalid={!!problem?.fields?.body} />
               {problem?.fields?.body && <p className={errorClass}>{problem.fields.body}</p>}
             </div>
             <div>
@@ -125,6 +136,16 @@ export function ComposeStep({
                     </button>
                   )}
                 </div>
+                {initial?.photo && !cover && (
+                  <div className="mt-3 rounded-lg border border-slate-200 p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- preview from the publisher's server */}
+                    <img src={initial.photo.url} alt="Foto berita asli" referrerPolicy="no-referrer" className="aspect-video w-full rounded object-cover" />
+                    <button type="button" onClick={() => usePhoto(initial.photo!.id)} disabled={copying || !library} className={`${buttonClass("secondary", "sm")} mt-2 w-full`}>
+                      {copying ? "Menyalin…" : "Pakai sebagai sampul"}
+                    </button>
+                    {copyError && <p className={errorClass}>{copyError}</p>}
+                  </div>
+                )}
                 <MediaPicker
                   open={pickCover}
                   onClose={() => setPickCover(false)}
@@ -145,28 +166,6 @@ export function ComposeStep({
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs text-slate-500">Bisa diubah per brand di langkah Periksa.</p>
-              </div>
-
-              <div>
-                <label className="flex items-center gap-2.5 text-sm font-medium">
-                  <input type="checkbox" className="size-4 accent-indigo-600" checked={cite} onChange={(e) => setCite(e.target.checked)} />
-                  Cantumkan sumber
-                </label>
-                {/* Unmounted when off, so an unticked source is never sent. */}
-                {cite && (
-                  <div className="mt-3 space-y-3">
-                    <div>
-                      <label htmlFor="sourceLabel" className={labelClass}>Nama sumber</label>
-                      <input id="sourceLabel" name="sourceLabel" value={sourceLabel} onChange={(e) => setSourceLabel(e.target.value)} maxLength={150} placeholder="Siaran pers Dinas Perhubungan" className={fieldClass} />
-                    </div>
-                    <div>
-                      <label htmlFor="sourceUrl" className={labelClass}>
-                        Tautan <span className="font-normal text-slate-500">(opsional)</span>
-                      </label>
-                      <input id="sourceUrl" name="sourceUrl" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} maxLength={500} placeholder="https://…" className={fieldClass} />
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 

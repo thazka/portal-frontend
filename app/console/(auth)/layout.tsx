@@ -7,6 +7,7 @@ import { requireConsole } from "@/lib/console/session";
 
 const NAV: NavItem[] = [
   { href: "/", label: "Ringkasan", icon: "grid" },
+  { href: "/bahan", label: "Bahan berita", icon: "articles" },
   { href: "/distribute", label: "Tulis untuk banyak brand", icon: "sparkles" },
 ];
 

@@ -11,19 +11,19 @@ import { PublishStep } from "./distribute/PublishStep";
 import type { Schedule } from "./distribute/SchedulePanel";
 import { ReviewStep, type Failure } from "./distribute/ReviewStep";
 import { Stepper } from "./distribute/Stepper";
-import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type PositionMode, type Saved, type Step } from "./distribute/model";
+import { MAX_BRANDS, toDraft, type DistributeBrand, type Draft, type InitialStory, type PositionMode, type Saved, type Step } from "./distribute/model";
 
 /** Write once, review each brand's version, then save. "Write another" starts from a clean slate. */
-export function DistributeWorkspace({ brands }: { brands: DistributeBrand[] }) {
+export function DistributeWorkspace({ brands, initial }: { brands: DistributeBrand[]; initial?: InitialStory }) {
   const [run, setRun] = useState(0);
-  return <Flow key={run} brands={brands} onRestart={() => setRun((n) => n + 1)} />;
+  return <Flow key={run} brands={brands} initial={run === 0 ? initial : undefined} onRestart={() => setRun((n) => n + 1)} />;
 }
 
-function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () => void }) {
+function Flow({ brands, initial, onRestart }: { brands: DistributeBrand[]; initial?: InitialStory; onRestart: () => void }) {
   const [publish, sendPublish, publishing] = useActionState<PublishState, FormData>(publishAction, {});
 
   const [step, setStep] = useState<Step>("compose");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initial?.title ?? "");
   const [chosen, setChosen] = useState<string[]>([]);
   // One cover for every site; saving copies it into each brand's library. Empty means "first image of the story".
   const [cover, setCover] = useState("");
@@ -128,8 +128,6 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       body,
       brands: data.getAll("brand").map(String),
       note: field("note") || undefined,
-      sourceLabel: field("sourceLabel") || undefined,
-      sourceUrl: field("sourceUrl") || undefined,
     };
 
     const controller = new AbortController();
@@ -256,6 +254,7 @@ function Flow({ brands, onRestart }: { brands: DistributeBrand[]; onRestart: () 
       <ComposeStep
         hidden={step !== "compose"}
         brands={brands}
+        initial={initial}
         chosen={chosen}
         onToggleBrand={(slug) => setChosen((cur) => (cur.includes(slug) ? cur.filter((s) => s !== slug) : cur.length < MAX_BRANDS ? [...cur, slug] : cur))}
         title={title}
